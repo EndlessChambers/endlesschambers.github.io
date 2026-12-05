@@ -17,6 +17,8 @@
 // ===== Edit this one line when you have a TestFlight public link =====
 // App Store Connect > your app > TestFlight > External Testing group > Public Link
 const TESTFLIGHT = '';
+// Until then the iOS app card opens an email to the developer
+const DEV_EMAIL = 'contact@lmiller.clothing';
 // =====================================================================
 </script>
 <style>
@@ -28,14 +30,17 @@ const TESTFLIGHT = '';
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:#fff}
-body{font-family:var(--text);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+body{position:relative;font-family:var(--text);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
 a{color:inherit;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 svg{display:block}
 [hidden]{display:none!important}
 a:focus-visible,button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(10,122,255,.45)}
 
-.aura{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+/* background glows: absolute, not fixed. Safari 26 ignores theme-color and tints the status bar and
+   toolbar with the background colour of any fixed element touching the top or bottom edge */
+.bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.aura{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
 .a1{width:clamp(420px,70vw,900px);height:clamp(420px,70vw,900px);left:-22vw;top:-30vw;background:var(--accent);opacity:.18}
 .a2{width:clamp(360px,60vw,800px);height:clamp(360px,60vw,800px);right:-20vw;bottom:-26vw;background:var(--moving);opacity:.10}
 
@@ -115,7 +120,7 @@ footer{margin-top:6px;text-align:center;font-size:12px;color:var(--ink2);opacity
  .pulse{animation:none!important;opacity:0}
 }
 </style></head><body>
-<div class="aura a1"></div><div class="aura a2"></div>
+<div class="bg" aria-hidden="true"><div class="aura a1"></div><div class="aura a2"></div></div>
 <main class="page">
  <section class="intro glass">
   <div class="art" aria-hidden="true">
@@ -194,10 +199,11 @@ function showWifi(){
 function setup(){
  const app=$('app'),web=$('web');
  $('appI').innerHTML=icon('phone');$('webI').innerHTML=icon(BT?'globe':'wifi');
- // Get the proto app: TestFlight on the iPhone. The app is iPhone only.
- if(haveApp){app.href=TESTFLIGHT;app.rel='noopener';}
- else{app.removeAttribute('href');app.classList.add('off');app.setAttribute('aria-disabled','true');}
- $('appSub').textContent=IOS?(haveApp?'TestFlight beta':'Not released'):(haveApp?'iPhone only. TestFlight beta':'iPhone only. Not released');
+ // Get the proto app: TestFlight on the iPhone once there's a public link, otherwise email the developer
+ if(haveApp){app.href=TESTFLIGHT;app.rel='noopener';
+  $('appSub').textContent=IOS?'TestFlight beta':'iPhone only. TestFlight beta';}
+ else{app.href='mailto:'+DEV_EMAIL+'?subject='+encodeURIComponent('Nike Detect iOS app');
+  $('appSub').textContent='Request from developer - '+DEV_EMAIL;}
  // Continue in browser: Bluetooth where the browser has it, the jacket's own Wi-Fi page everywhere else
  if(BT){web.href='live.html';$('webSub').textContent='Live view over Bluetooth Low Energy';}
  else{web.href='#wifi';web.onclick=e=>{e.preventDefault();showWifi();};$('webSub').textContent='Live view over the jacket\'s Wi-Fi access point';}

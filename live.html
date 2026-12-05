@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nike Detect</title>
 <link rel="icon" href="data:,">
+<script>if(!navigator.bluetooth)document.documentElement.classList.add('nobt')</script>
 <!--
   Nike Detect live view over Bluetooth. Jacket firmware v8.4 or later; hardware: radar unit at
   centre back, two vibration motors on the upper back (left and right), all removable.
@@ -26,7 +27,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:#fff}
-body{font-family:var(--text);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+body{position:relative;font-family:var(--text);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:disabled{cursor:default;opacity:.4}
 button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(10,122,255,.45)}
@@ -34,7 +35,12 @@ svg{display:block}
 [hidden]{display:none!important}
 
 /* the white page with two soft glows behind the glass; the top one takes the alert colour */
-.aura{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0;
+/* the glows sit in a fixed layer where Web Bluetooth works (Chrome, Edge), so the top one stays in view
+   as an alert cue. Everywhere else (Safari, Firefox: demo only) the layer scrolls with the page,
+   because Safari 26 tints the status bar and toolbar with any fixed element at the top or bottom edge */
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.nobt .bg{position:absolute}
+.aura{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;
  transition:background-color .7s ease,opacity .7s ease}
 .a1{width:clamp(420px,56vw,920px);height:clamp(420px,56vw,920px);left:-14vw;top:-28vw;background:var(--accent);opacity:.18}
 .a2{width:clamp(380px,48vw,820px);height:clamp(380px,48vw,820px);right:-12vw;bottom:-24vw;background:var(--accent);opacity:.10}
@@ -236,7 +242,7 @@ a.wbtn{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparen
 .comp{font-size:14px;line-height:20px}
 .links2{display:flex;flex-wrap:wrap;gap:8px}
 </style></head><body>
-<div class="aura a1" id="aura"></div><div class="aura a2"></div>
+<div class="bg" aria-hidden="true"><div class="aura a1" id="aura"></div><div class="aura a2"></div></div>
 <main class="page">
  <header class="top">
   <h1>Nike Detect</h1>
