@@ -1,15 +1,15 @@
 {
   "passport": {
-    "format": "Voluntary digital product passport. Laid out like the content the EU Joint Research Centre proposed for textile apparel in May 2026 (Study on DPP content for textile apparel products under ESPR). Not yet required by law.",
     "status": "Prototype",
-    "version": "0.1",
-    "updated": "2026-11-10",
+    "version": "0.2",
+    "updated": "2026-12-05",
     "url": "https://nike.lucasfmiller.com/care/",
-    "dataCarrier": "NFC tag in the jacket (opens nike.lucasfmiller.com)"
+    "dataCarrier": "NFC tag in a YKK TouchLink zipper pull (opens nike.lucasfmiller.com)",
+    "basis": "Structured to follow the EU digital product passport framework under the Ecodesign for Sustainable Products Regulation (ESPR, Regulation (EU) 2024/1781). The ESPR delegated act for textiles is planned for adoption in Q4 2027."
   },
   "identification": {
-    "product": "Rear Radar Jacket",
-    "model": "Prototype",
+    "product": "Nike Detect Jacket",
+    "model": "Prototype V3",
     "modelId": null,
     "batch": null,
     "serial": null,
@@ -32,7 +32,8 @@
           "fibre": "Cotton",
           "percent": 100
         }
-      ]
+      ],
+      "finish": "Glass bead and vinyl laminate"
     },
     {
       "part": "Pockets",
@@ -53,7 +54,7 @@
         "id": "tumbleLow",
         "process": "Tumble drying",
         "title": "Tumble dry low",
-        "text": "Warm, not hot: 60 °C max"
+        "text": "Low heat, 60 °C max"
       }
     ],
     "toConfirm": [
@@ -64,7 +65,7 @@
       {
         "process": "Ironing",
         "suggested": "ironLow",
-        "note": "Keep the iron off the vinyl pockets"
+        "note": "Do not iron laminated areas"
       },
       {
         "process": "Professional cleaning",
@@ -72,33 +73,30 @@
       }
     ],
     "beforeWashing": [
-      "Unplug both sleeve motors from the radar unit",
-      "Take the radar unit off the jacket"
+      "Unplug both motors from the radar unit",
+      "Remove the radar unit and both motors from the holding case on the back (velcro mount)"
     ],
     "afterWashing": [
-      "Let the jacket dry completely before plugging the motors back in"
+      "Dry the jacket completely before refitting the radar unit and motors"
     ],
-    "notes": [
-      "The sleeve motors are sealed and stay in the jacket"
-    ]
+    "notes": []
   },
   "electronics": {
     "removable": [
       {
-        "part": "Radar unit",
-        "where": "Upper back",
-        "contains": "24 GHz radar (LD2450), ESP32-C3 controller, motion sensor (MPU-6050)",
-        "power": "USB-C"
-      }
-    ],
-    "stayIn": [
+        "part": "Radar unit (central hub)",
+        "where": "Centre back, holding case, velcro mount",
+        "contains": "24 GHz FMCW radar (HLK-LD2450), ESP32-C3 microcontroller, 6-axis IMU (MPU-6050)",
+        "power": "5 V via USB-C"
+      },
       {
-        "part": "Sleeve motors",
-        "where": "Left and right wrist",
-        "note": "Sealed coin vibration motors on leads that plug into the radar unit (L and R)"
+        "part": "Motors (2)",
+        "where": "Upper back, left and right, velcro mount",
+        "contains": "Sealed coin vibration motor pucks. Leads connect to the radar unit (L and R) through JST connectors"
       }
     ],
-    "radio": "Bluetooth Low Energy and Wi-Fi (2.4 GHz) from the controller; 24 GHz radar"
+    "stayIn": [],
+    "radio": "Bluetooth Low Energy and Wi-Fi, 2.4 GHz (ESP32-C3). Radar, 24 GHz ISM band"
   },
   "durability": {
     "robustnessScore": null
@@ -108,17 +106,17 @@
   "organicContent": null,
   "environmentalFootprint": null,
   "repair": [
-    "Each motor plugs into the radar unit (L and R), so either one can be swapped on its own"
+    "Each motor connects to the radar unit (L and R) through a JST connector and can be replaced individually"
   ],
   "endOfLife": [
     "Radar unit and motors: electrical waste (WEEE) collection, not textile recycling",
-    "Jacket: textile collection once the motors and their leads are taken out"
+    "Jacket: textile collection after the radar unit, motors and leads are removed"
   ],
   "documents": [],
   "media": {
     "model3d": {
       "glb": "models/jacket.glb",
-      "usdz": "models/jacket.usdz"
+      "poster": "models/jacket_poster.webp"
     },
     "fabricationPhoto": "images/fabrication.jpg"
   }
