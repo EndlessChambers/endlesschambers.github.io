@@ -112,8 +112,13 @@ h1{margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em
 .unit{font-size:20px;font-weight:600;color:var(--ink2)}
 .hero[data-sev="2"] .unit,.hero[data-sev="3"] .unit{color:rgba(255,255,255,.85)}
 .mstrip{display:flex;align-items:center;margin-top:22px;gap:16px}
-.mcap{flex:1;text-align:center;font-size:13px;color:var(--ink2)}
-.hero[data-sev="2"] .mcap,.hero[data-sev="3"] .mcap{color:rgba(255,255,255,.8)}
+/* motor output: each bar fills away from its motor's dot, 0 to 100 % */
+.mbars{flex:1;display:flex;gap:10px;min-width:0}
+.mbar{flex:1;position:relative;height:10px;border-radius:5px;background:var(--fill);overflow:hidden}
+.mbar i{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:5px;background:var(--motor);transition:width .12s ease-out}
+.mbar.r i{left:auto;right:0}
+.hero[data-sev="2"] .mbar,.hero[data-sev="3"] .mbar{background:rgba(255,255,255,.18)}
+.hero[data-sev="2"] .mbar i,.hero[data-sev="3"] .mbar i{background:#fff}
 .mdot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--round);font-size:15px;font-weight:700;
  background:var(--fill);color:var(--ink2);transition:background-color .12s ease-out,color .12s}
 .hero[data-sev="2"] .mdot,.hero[data-sev="3"] .mdot{background:rgba(255,255,255,.16);color:rgba(255,255,255,.75)}
@@ -256,7 +261,7 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
      <div class="hdist" id="hDist" hidden><span id="hNum">0.0</span><span class="unit">m</span></div>
     </div>
     <div class="mstrip" id="mstrip" hidden>
-     <span class="mdot" id="mL" title="Left motor" aria-label="Left motor">L</span><span class="mcap"></span><span class="mdot" id="mR" title="Right motor" aria-label="Right motor">R</span>
+     <span class="mdot" id="mL" title="Left motor" aria-label="Left motor">L</span><span class="mbars" aria-hidden="true"><span class="mbar"><i id="mbL"></i></span><span class="mbar r"><i id="mbR"></i></span></span><span class="mdot" id="mR" title="Right motor" aria-label="Right motor">R</span>
     </div>
     <p class="hnote" id="hOut" hidden>Motors unplugged: alerts sent to this device via push notification</p>
    </section>
@@ -830,8 +835,10 @@ function renderHero(){
  const a=$('aura');a.style.backgroundColor=AURA[h.sev];a.style.opacity=h.sev>=2?.30:.18;
  // which motors the alert is using, and how hard: the near side stronger
  const showM=!!last&&badVer===null;$('mstrip').hidden=!showM;
- if(showM)[['mL',0],['mR',1]].forEach(([id,k])=>{const e=$(id),u=last.use[k]/100,on=u>0,strong=h.sev>=2;
+ if(showM)[['mL',0,'mbL','Left'],['mR',1,'mbR','Right']].forEach(([id,k,bar,side])=>{const e=$(id),u=Math.max(0,Math.min(1,last.use[k]/100)),on=u>0,strong=h.sev>=2;
   e.classList.toggle('on',on);
+  const pc=Math.round(u*100),w=pc+'%';if($(bar).style.width!==w)$(bar).style.width=w;
+  const lab=side+' motor '+pc+'%';if(e.getAttribute('aria-label')!==lab)e.setAttribute('aria-label',lab);
   if(strong){e.style.background=on?'rgba(255,255,255,'+(0.45+0.55*u).toFixed(2)+')':'';e.style.color=on?(h.sev==3?C.urgent:C.closing):'';}
   else{e.style.background=on?rgba(C.motor,(0.35+0.65*u).toFixed(2)):'';e.style.color=on?C.ink:'';}
  });
