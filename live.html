@@ -286,7 +286,7 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
    </section>
 
    <section id="journeyCard" class="glass card" hidden>
-    <div class="chead"><h2>Journey</h2><p id="jSub">Dead-reckoned route from IMU step and heading data, with rear detections plotted along it</p></div>
+    <div class="chead"><h2>Journey</h2></div>
     <canvas id="j3" class="j3d" aria-label="Route in 3D"></canvas>
     <div class="jbar"><div class="mseg"><button id="jF" aria-pressed="true">Follow</button><button id="jR" aria-pressed="false">Full route</button></div><div class="mseg"><button id="jT" aria-pressed="true">Time</button><button id="jL" aria-pressed="false">Flat</button></div><button class="chip" id="jG" aria-pressed="false" title="Correct the route with this phone's GPS"><span id="jGi"></span>GPS</button><button class="chip" id="jNew">New journey</button></div>
     <div class="legend"><span><i style="background:#0A7AFF"></i>You</span><span><i style="background:#FF9500"></i>Moving</span><span><i style="background:#FF3B30"></i>Closing in</span><span><i class="ring"></i>Alert</span></div>
@@ -1238,9 +1238,7 @@ function gpsUi(){
  const b=$('jG');
  b.setAttribute('aria-pressed',GPS.pref&&GPS.err!=='denied'&&!demoT?'true':'false');
  b.disabled=!!demoT||!navigator.geolocation;
- const f=demoT?null:JR.geoFit(),fused=!!(f&&f.ok);
- setText('jSub',fused?'IMU step and heading route, corrected with phone GPS, with rear detections plotted along it':
-  'Dead-reckoned route from IMU step and heading data, with rear detections plotted along it');
+ const f=demoT?null:JR.geoFit();
  setText('jNote',gpsNote(f));
 }
 $('jG').onclick=()=>{
