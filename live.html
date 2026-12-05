@@ -83,7 +83,7 @@ h1{margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em
  .actions{justify-content:flex-end}
  .cap{height:36px;padding:0 15px}
  .col{display:contents}
- #hero{order:1}#waiting{order:2}#modeCard{order:2}#radarCard{order:3}#journeyCard{order:4}#motorsCard{order:5}#logCard{order:6}#careCard{order:7}#glassCard{order:8}
+ #hero{order:1}#waiting{order:2}#modeCard{order:2}#radarCard{order:3}#journeyCard{order:4}#motorsCard{order:5}#careCard{order:7}#glassCard{order:8}
 }
 
 /* ---------- hero: what's behind you right now ---------- */
@@ -187,21 +187,14 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
 .bar span{display:block;height:100%;width:60%;min-width:8px;border-radius:4px;background:var(--accent);transition:width .3s ease}
 .strength{display:flex;flex-direction:column;gap:12px}
 
-/* log */
-.wide{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.wbtn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:18px;background:var(--fill);
- font-family:var(--round);font-size:17px;font-weight:600;transition:transform .12s ease,opacity .12s ease,background-color .2s}
-.wbtn svg{width:16px;height:16px}
-.wbtn.primary{background:var(--accent);color:#fff}
-a.wbtn{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.wide .dl{grid-column:1/-1}
+/* stat tiles (journey card) */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{padding:16px;border-radius:20px;background:var(--fill2)}
 .tile b{display:block;font-family:var(--round);font-size:30px;line-height:36px;font-weight:700;font-variant-numeric:tabular-nums}
 .tile small{font-size:13px;color:var(--ink2)}
 
 @media (hover:hover){
- .key:hover,.round:hover,.wbtn:not(.primary):hover{background:rgba(0,0,0,.09)}
+ .key:hover,.round:hover{background:rgba(0,0,0,.09)}
  .key.both:hover{background:rgba(10,122,255,.18)}
 }
 @media (prefers-reduced-motion:reduce){
@@ -324,13 +317,6 @@ a.wbtn{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparen
     </div>
    </section>
 
-   <section id="logCard" class="glass card" hidden>
-    <div class="chead"><h2>Log</h2></div>
-    <div class="wide"><button id="bM" class="wbtn primary"><span id="bMi"></span><span id="bMt">Mark</span></button><button id="bN" class="wbtn"><span id="bNi"></span><span>New log</span></button>
-    </div>
-    <div class="tiles"><div class="tile"><b id="logS">0 s</b><small>of data</small></div><div class="tile"><b id="steps">0</b><small>steps counted</small></div></div>
-   </section>
-
    <section id="careCard" class="glass card" hidden>
     <div class="chead"><h2>Care</h2><p id="careComp"></p></div>
     <div class="mslot" id="careModel">
@@ -433,8 +419,6 @@ const P={
  noant:'<circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/><path d="M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 5.3a9.5 9.5 0 0 1 0 13.4M3.5 3.5l17 17"/>',
  play:'<path fill="currentColor" stroke="none" d="M7.5 4.8v14.4a1.1 1.1 0 0 0 1.7.95l11.3-7.2a1.1 1.1 0 0 0 0-1.9L9.2 3.85a1.1 1.1 0 0 0-1.7.95z"/>',
  stop:'<rect x="5.5" y="5.5" width="13" height="13" rx="2.8" fill="currentColor" stroke="none"/>',
- flag:'<path d="M6 21V4"/><path fill="currentColor" stroke="none" d="M6 4.4c3.1-1.7 5.7 1.6 8.6 0 1.6-.9 3-1 4.2-.7v9.6c-1.2-.3-2.6-.2-4.2.7-2.9 1.6-5.5-1.7-8.6 0z"/>',
- doc:'<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M12 11v6M9 14h6"/>',
  minus:'<path d="M6 12h12"/>',plus:'<path d="M12 6v12M6 12h12"/>',
  down:'<path d="M12 4.5v10.5M7.6 10.8l4.4 4.4 4.4-4.4M5.5 19.5h13"/>',
  wifi:'<path d="M2.8 9.3a13 13 0 0 1 18.4 0M5.9 12.5a8.6 8.6 0 0 1 12.2 0M9 15.7a4.2 4.2 0 0 1 6 0"/><circle cx="12" cy="19.1" r="1.5" fill="currentColor" stroke="none"/>'
@@ -442,7 +426,6 @@ const P={
 const icon=(n,w)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2.4)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>';
 ['stD','pD','sD'].forEach(id=>$(id).innerHTML=icon('minus',2.6));
 ['stU','pU','sU'].forEach(id=>$(id).innerHTML=icon('plus',2.6));
-$('bMi').innerHTML=icon('flag',2.2);$('bNi').innerHTML=icon('doc',2.1);
 $('bD2i').innerHTML=icon('play');$('wIcon').innerHTML=icon('ant',2.2);
 
 const CARE_DATA={"composition":[{"part":"Body","construction":"Fleece","textile":true,"fibres":[{"fibre":"Cotton","percent":100}],"finish":"Glass bead and vinyl laminate"},{"part":"Pockets","construction":"Vinyl laminate","textile":false,"fibres":[]}]};
@@ -859,7 +842,7 @@ function renderHero(){
 const SEG={2:0,0:1,1:2};      // jacket mode (0 standing, 1 walking, 2 auto) -> segment position
 function renderCards(){
  const d=last,has=!!d&&badVer===null;
- ['radarCard','modeCard','motorsCard','logCard','journeyCard','careCard','glassCard'].forEach(id=>$(id).hidden=!has);
+ ['radarCard','modeCard','motorsCard','journeyCard','careCard','glassCard'].forEach(id=>$(id).hidden=!has);
  if(!has){$('pacebar').hidden=true;$('hOut').hidden=true;}
  $('waiting').hidden=has;$('cols').classList.toggle('nodata',!has);
  if(!has){renderWaiting();return;}
@@ -892,8 +875,6 @@ function renderCards(){
  // motors
  $('bz').setAttribute('aria-pressed',d.hap?'true':'false');$('sw').setAttribute('aria-pressed',d.swap?'true':'false');
  setText('str',String(d.str));$('strBar').style.width=Math.max(0,Math.min(1,(d.str-125)/125))*100+'%';
- // log
- setText('logS',d.logs+' s');setText('steps',String(d.steps));
  renderExtras(d);
  paintRadar();
 }
@@ -1023,11 +1004,9 @@ $('sD').onclick=()=>send('k-');$('sU').onclick=()=>send('k+');
 $('sw').onclick=()=>send('w');
 $('bz').onclick=()=>send(last&&!last.hap?'h1':'h0');
 document.querySelectorAll('.key').forEach(b=>{b.onclick=()=>send('t'+b.dataset.m);});
-$('bM').onclick=()=>{send('x');setText('bMt','Marked');setTimeout(()=>setText('bMt','Mark'),800);};
-$('bN').onclick=()=>{if(confirm('Clear the log and start a new one?'))send('n');};
 $('mo').onclick=async()=>{const out=!!(last&&last.j&&last.j.out);if(!out&&!demoT)await askNotify();send(out?'u0':'u1');};
 $('jNew').onclick=()=>{if(demoT){DL.reset();JD.reset(null);V3.paint();return;}if(confirm('Start a new journey from here? The current route will be cleared.'))send('j');};
-document.querySelectorAll('.round,.key,.wbtn,.toggle,.cta,.seg button,.chip,.mseg button').forEach(b=>b.classList.add('press'));
+document.querySelectorAll('.round,.key,.toggle,.cta,.seg button,.chip,.mseg button').forEach(b=>b.classList.add('press'));
 
 // Nothing for 2 s while connected: say so (the link usually drops a few seconds later)
 setInterval(()=>{if(stateChr&&!demoT&&Date.now()-lastPkt>2000&&!stale){stale=true;status('Connected. No packets received.');setText('ups','');setUi();render();}},500);
