@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rear Radar</title>
-<meta name="description" content="Rear radar for Meta Ray-Ban Display: shows who is coming up behind you, from the jacket's radar.">
+<title>Nike Detect</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Nike Detect rear radar view for Meta Ray-Ban Display.">
 <!-- Identify this web app as Meta Ray-Ban Display compatible -->
 <meta name="mrbd-web-app-capable" content="yes">
 <meta name="theme-color" content="#000000">
 <!--
-  Rear Radar on Meta Ray-Ban Display (a Web App: plain HTML, CSS and JavaScript).
+  Nike Detect on Meta Ray-Ban Display (a Web App: plain HTML, CSS and JavaScript).
   The display is 600 x 600 and additive: black pixels add no light, so black is see-through and
   everything else floats over the street. That's why it stays almost empty until something
   comes up behind you, and why nothing here is a big bright fill.
@@ -62,7 +63,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 </style></head><body>
 <div id="stage">
  <canvas id="cv"></canvas>
- <div class="top" id="top">Rear radar · <b id="src">waiting</b></div>
+ <div class="top" id="top">Nike Detect · <b id="src">waiting</b></div>
  <div id="clear" hidden><i></i><span id="clearT">Clear behind</span></div>
  <div class="big" id="aWord" hidden></div>
  <div class="big" id="aDist" hidden></div>
