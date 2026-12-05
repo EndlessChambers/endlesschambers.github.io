@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rear Radar</title>
+<title>Nike Detect</title>
+<link rel="icon" href="data:,">
 <!--
-  Rear radar over Bluetooth (needs the jacket on firmware v8 or newer: two motors, one per sleeve).
+  Nike Detect live view over Bluetooth. Jacket firmware v8.4 or later; hardware: radar unit at
+  centre back, two vibration motors on the upper back (left and right), all removable.
   Open it in Google Chrome or Edge on a Mac, PC or Android phone and click Connect. Safari and
-  every iPhone browser can't use Bluetooth from a web page, so on the iPhone use the RearRadar
-  app, or join the jacket's Wi-Fi and open 192.168.4.1. Put #demo on the end of the address to
-  start the demo straight away. The demo plays 40 s recorded from the firmware's own tracking
-  code, no jacket needed. Same look as the iPhone app: white, with frosted glass cards.
-  v8.3: the steps bar at the bottom, the 3D journey, Motors unplugged (this page alerts with a
-  notification, a sound and the tab title instead), the care card, and it passes every reading
-  to the glasses view (glasses/) open in another tab of the same Chrome.
+  every iPhone browser can't use Bluetooth from a web page, so on the iPhone use the iOS app
+  (Xcode project RearRadar), or join the jacket's Wi-Fi and open 192.168.4.1. Put #demo on the
+  end of the address to start the demo straight away. The demo plays 40 s recorded from the
+  firmware's own tracking code, no jacket needed. Same look as the iPhone app.
+  Since v8.3: the steps bar at the bottom, the 3D journey, Motors unplugged (this page alerts
+  with a notification, a sound and the tab title instead), the care card, and every reading is
+  passed to the glasses view (glasses/) open in another tab of the same Chrome.
+  The Bluetooth name, the Wi-Fi name and the internal keys still say RearRadar / LD2450-Radar /
+  rear-radar: they live in the firmware and in saved browser data, so they are left as they are.
 -->
 <style>
 :root{
@@ -190,8 +194,6 @@ a.wbtn{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparen
 .tile b{display:block;font-family:var(--round);font-size:30px;line-height:36px;font-weight:700;font-variant-numeric:tabular-nums}
 .tile small{font-size:13px;color:var(--ink2)}
 
-.tp{display:none}
-@media (hover:none){.pc{display:none}.tp{display:inline}}   /* "Tap" on phones, "Click" with a mouse */
 @media (hover:hover){
  .key:hover,.round:hover,.wbtn:not(.primary):hover{background:rgba(0,0,0,.09)}
  .key.both:hover{background:rgba(10,122,255,.18)}
@@ -241,7 +243,7 @@ a.wbtn{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparen
 <div class="aura a1" id="aura"></div><div class="aura a2"></div>
 <main class="page">
  <header class="top">
-  <h1>Rear Radar</h1>
+  <h1>Nike Detect</h1>
   <div class="actions">
    <button id="bD" class="cap glass press"><span id="bDi"></span><span id="bDt">Demo</span></button>
    <button id="bC" class="cap primary">Connect</button>
@@ -259,32 +261,32 @@ a.wbtn{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparen
      <div class="hdist" id="hDist" hidden><span id="hNum">0.0</span><span class="unit">m</span></div>
     </div>
     <div class="mstrip" id="mstrip" hidden>
-     <span class="mdot" id="mL">L</span><span class="mcap">Sleeves the alert is using</span><span class="mdot" id="mR">R</span>
+     <span class="mdot" id="mL" title="Left motor" aria-label="Left motor">L</span><span class="mcap"></span><span class="mdot" id="mR" title="Right motor" aria-label="Right motor">R</span>
     </div>
-    <p class="hnote" id="hOut" hidden>Motors unplugged: alerts come to this screen</p>
+    <p class="hnote" id="hOut" hidden>Motors unplugged: alerts sent to this device via push notification</p>
    </section>
 
    <section id="waiting" class="glass card waiting">
     <div class="wicon" id="wIcon"></div>
-    <div><h2 id="wTitle">Turn the jacket on</h2><p id="help"></p></div>
+    <div><h2 id="wTitle">Power on the jacket</h2><p id="help"></p></div>
     <canvas id="c0" class="radar"></canvas>
-    <p class="small">No jacket with you?</p>
-    <button id="bD2" class="cta"><span id="bD2i"></span>Try the demo</button>
+    <p class="small">Demo: 40 s of recorded radar data. No hardware required.</p>
+    <button id="bD2" class="cta"><span id="bD2i"></span>Run demo</button>
    </section>
 
    <section id="radarCard" class="glass card" hidden>
-    <div class="chead"><h2>Radar</h2><p>Like a rear-view mirror: you're at the bottom, behind you is up</p></div>
+    <div class="chead"><h2>Radar</h2><p>Rear field of view: ±60° azimuth, 6 m range. Origin: wearer. Left of plot: wearer's left.</p></div>
     <canvas id="c" class="radar"></canvas>
     <div class="tlist" id="list"></div>
    </section>
 
    <section id="journeyCard" class="glass card" hidden>
-    <div class="chead"><h2>Journey</h2><p>Your route from the jacket's steps and turns, and everything that came up behind you on the way</p></div>
-    <canvas id="j3" class="j3d" aria-label="Your route in 3D"></canvas>
-    <div class="jbar"><div class="mseg"><button id="jF" aria-pressed="true">Follow me</button><button id="jR" aria-pressed="false">Whole route</button></div><div class="mseg"><button id="jT" aria-pressed="true">Time</button><button id="jL" aria-pressed="false">Flat</button></div><button class="chip" id="jNew">New journey</button></div>
-    <div class="legend"><span><i style="background:#0A7AFF"></i>You</span><span><i style="background:#FF9500"></i>Moving behind you</span><span><i style="background:#FF3B30"></i>Closing in</span><span><i class="ring"></i>Alert</span></div>
-    <div class="tiles"><div class="tile"><b id="jDist">0 m</b><small>walked this journey</small></div><div class="tile"><b id="jAl">0</b><small>alerts on the way</small></div></div>
-    <p class="note" id="jNote">Worked out from the IMU, no GPS: the shape is right, but the direction drifts a few degrees a minute. Drag to turn it, pinch to zoom, double-tap to reset. Time stacks the route upwards as the minutes pass, so anyone who kept pace with you shows up as a second line beside yours.</p>
+    <div class="chead"><h2>Journey</h2><p>Dead-reckoned route from IMU step and heading data, with rear detections plotted along it</p></div>
+    <canvas id="j3" class="j3d" aria-label="Route in 3D"></canvas>
+    <div class="jbar"><div class="mseg"><button id="jF" aria-pressed="true">Follow</button><button id="jR" aria-pressed="false">Full route</button></div><div class="mseg"><button id="jT" aria-pressed="true">Time</button><button id="jL" aria-pressed="false">Flat</button></div><button class="chip" id="jNew">New journey</button></div>
+    <div class="legend"><span><i style="background:#0A7AFF"></i>You</span><span><i style="background:#FF9500"></i>Moving</span><span><i style="background:#FF3B30"></i>Closing in</span><span><i class="ring"></i>Alert</span></div>
+    <div class="tiles"><div class="tile"><b id="jDist">0 m</b><small>distance</small></div><div class="tile"><b id="jAl">0</b><small>alerts</small></div></div>
+    <p class="note" id="jNote">IMU dead reckoning, no GPS: path shape is accurate, heading drifts a few degrees per minute. Drag to rotate, pinch to zoom, double-tap to reset. Time mode plots elapsed time on the vertical axis, so a target holding your pace appears as a parallel track.</p>
    </section>
   </div>
 
@@ -295,29 +297,28 @@ a.wbtn{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparen
      <button id="mA" aria-pressed="false">Auto</button><button id="mS" aria-pressed="false">Standing</button><button id="mW" aria-pressed="false">Walking</button>
     </div>
     <div class="info"><span id="stIcon"></span><span id="st"></span></div>
-    <div class="stepper" id="rStep"><span class="slabel">Your step</span>
+    <div class="stepper" id="rStep"><span class="slabel">Step length</span>
      <button class="round" id="stD" aria-label="Shorter step"></button><span class="sval" id="stp">0.70 m</span><button class="round" id="stU" aria-label="Longer step"></button></div>
-    <div class="stepper" id="rPace"><span class="slabel">Walking pace</span>
+    <div class="stepper" id="rPace"><span class="slabel">Walking speed</span>
      <button class="round" id="pD" aria-label="Slower"></button><span class="sval" id="pac">1.3 m/s</span><button class="round" id="pU" aria-label="Faster"></button></div>
-    <p class="note" id="demoNote" hidden>Demo: a recording, so the buttons don't change it</p>
+    <p class="note" id="demoNote" hidden>Demo: recorded data. Controls are inactive.</p>
    </section>
 
    <section id="motorsCard" class="glass card" hidden>
-    <div class="chead"><h2>Motors</h2><p><span class="pc">Click</span><span class="tp">Tap</span> one to feel it</p></div>
+    <div class="chead"><h2>Motors</h2><p>Test pulse</p></div>
     <div class="keys"><button class="key" data-m="0">Left</button><button class="key both" data-m="2">Both</button><button class="key" data-m="1">Right</button></div>
     <div>
-     <button class="toggle" id="bz" aria-pressed="true"><span class="tt"><b>Alerts</b><small>Buzz the motors when something is behind you</small></span><span class="sw"></span></button>
+     <button class="toggle" id="bz" aria-pressed="true"><span class="tt"><b>Alerts</b><small>Motor output on rear alerts</small></span><span class="sw"></span></button>
      <div class="divider"></div>
      <button class="toggle" id="sw" aria-pressed="false"><span class="tt"><b>Swap left and right</b></span><span class="sw"></span></button>
      <div class="divider"></div>
-     <button class="toggle" id="mo" aria-pressed="false"><span class="tt"><b>Motors unplugged</b><small id="moSub">Alerts come to this screen instead of the sleeves</small></span><span class="sw"></span></button>
+     <button class="toggle" id="mo" aria-pressed="false"><span class="tt"><b>Motors unplugged</b><small id="moSub">Alerts are sent to this device via push notification instead of the motors</small></span><span class="sw"></span></button>
     </div>
-    <div><h3>Direction</h3><p class="note">From the side: that sleeve only. Straight behind: both the same. In between: both, the near side stronger.</p></div>
+    <div><h3>Direction</h3><p class="note">Motors: upper back, left and right. Target off-axis: near-side motor only. Target directly behind: both motors, equal output. In between: both motors, near side stronger.</p></div>
     <div class="strength">
      <div class="stepper"><span class="slabel">Strength</span>
       <button class="round" id="sD" aria-label="Weaker"></button><span class="sval" id="str">200</span><button class="round" id="sU" aria-label="Stronger"></button></div>
      <div class="bar"><span id="strBar"></span></div>
-     <p class="note">125 to 250. Each change buzzes both sleeves so you can feel it</p>
     </div>
    </section>
 
@@ -326,7 +327,6 @@ a.wbtn{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparen
     <div class="wide"><button id="bM" class="wbtn primary"><span id="bMi"></span><span id="bMt">Mark</span></button><button id="bN" class="wbtn"><span id="bNi"></span><span>New log</span></button>
     </div>
     <div class="tiles"><div class="tile"><b id="logS">0 s</b><small>of data</small></div><div class="tile"><b id="steps">0</b><small>steps counted</small></div></div>
-    <p class="note">To download the log, use the Wi-Fi page: join LD2450-Radar, then open 192.168.4.1</p>
    </section>
 
    <section id="careCard" class="glass card" hidden>
@@ -337,8 +337,8 @@ a.wbtn{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparen
    </section>
 
    <section id="glassCard" class="glass card" hidden>
-    <div class="chead"><h2>Glasses</h2><p>This radar on Meta Ray-Ban Display</p></div>
-    <p class="note">Open the glasses view in another Chrome tab and turn on the Meta Ray-Ban Display Simulator extension there. It follows this page live, demo included.</p>
+    <div class="chead"><h2>Glasses</h2><p>Meta Ray-Ban Display view</p></div>
+    <p class="note">Open the glasses view in another Chrome tab and turn on the Meta Ray-Ban Display Simulator extension.</p>
     <div class="links2"><a class="chip blue" href="glasses/" target="_blank" rel="noopener">Open the glasses view</a></div>
    </section>
   </div>
@@ -440,7 +440,7 @@ const icon=(n,w)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 $('bMi').innerHTML=icon('flag',2.2);$('bNi').innerHTML=icon('doc',2.1);
 $('bD2i').innerHTML=icon('play');$('wIcon').innerHTML=icon('ant',2.2);
 
-const CARE_DATA={"composition":[{"part":"Body","construction":"Fleece","textile":true,"fibres":[{"fibre":"Cotton","percent":100}]},{"part":"Pockets","construction":"Vinyl laminate","textile":false,"fibres":[]}],"care":{"symbols":[{"id":"wash30","process":"Washing","title":"Machine wash cold","text":"30 °C max, normal cycle"},{"id":"tumbleLow","process":"Tumble drying","title":"Tumble dry low","text":"Warm, not hot: 60 °C max"}],"toConfirm":[{"process":"Bleaching","suggested":"noBleach"},{"process":"Ironing","suggested":"ironLow","note":"Keep the iron off the vinyl pockets"},{"process":"Professional cleaning","suggested":"noDryClean"}],"beforeWashing":["Unplug both sleeve motors from the radar unit","Take the radar unit off the jacket"],"afterWashing":["Let the jacket dry completely before plugging the motors back in"],"notes":["The sleeve motors are sealed and stay in the jacket"]}};
+const CARE_DATA={"composition":[{"part":"Body","construction":"Fleece","textile":true,"fibres":[{"fibre":"Cotton","percent":100}],"finish":"Glass bead and vinyl laminate"},{"part":"Pockets","construction":"Vinyl laminate","textile":false,"fibres":[]}],"care":{"symbols":[{"id":"wash30","process":"Washing","title":"Machine wash cold","text":"30 °C max, normal cycle"},{"id":"tumbleLow","process":"Tumble drying","title":"Tumble dry low","text":"Low heat, 60 °C max"}],"toConfirm":[{"process":"Bleaching","suggested":"noBleach"},{"process":"Ironing","suggested":"ironLow","note":"Do not iron laminated areas"},{"process":"Professional cleaning","suggested":"noDryClean"}],"beforeWashing":["Unplug both motors from the radar unit","Remove the radar unit and both motors from the holding case on the back (velcro mount)"],"afterWashing":["Dry the jacket completely before refitting the radar unit and motors"],"notes":[]}};
 // ---------- Journey (firmware v8.3): where your steps took you, and what came up behind you ----------
 // The jacket adds up your steps and turns from its IMU (no GPS), so the shape is right but the
 // direction drifts a little over time: a sketch of the route, not a map. Everything is kept in
@@ -554,7 +554,7 @@ function makeView3D(cv,getJ,col){
   const J=getJ(),pts=J.pts,seen=J.seen,al=J.alerts;
   const font=(s,wt)=>(wt||500)+' '+s+'px '+col.font;
   if(!pts.length){g.font=font(13);g.fillStyle=col.ink2;g.textAlign='center';g.textBaseline='middle';
-   g.fillText(J.noData||'Walk with the jacket on and your route builds up here',w/2,h/2);return;}
+   g.fillText(J.noData||'No route data. The route plots once steps are detected.',w/2,h/2);return;}
   // how big everything is
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const grow=(x,y)=>{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;};
   for(const p of pts)grow(p.x,p.y);for(const s of seen)grow(s.x,s.y);for(const a of al)grow(a.wx,a.wy);
@@ -606,7 +606,7 @@ function makeView3D(cv,getJ,col){
    for(const q of taken)if(r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1])return;
    taken.push(r);g.fillStyle=c;g.textAlign='left';g.textBaseline='middle';g.fillText(txt,x,y);};
   // the caption first, in a little pill at the top left
-  const cap='Grid '+step+' m'+(k>0?'  ·  up = time':'');g.font=font(11);const cw=g.measureText(cap).width;
+  const cap='Grid '+step+' m'+(k>0?'  ·  z = time':'');g.font=font(11);const cw=g.measureText(cap).width;
   g.fillStyle='rgba(255,255,255,.8)';g.beginPath();if(g.roundRect)g.roundRect(8,8,cw+16,22,11);else g.rect(8,8,cw+16,22);g.fill();
   g.fillStyle=col.ink2;g.textAlign='left';g.textBaseline='middle';g.fillText(cap,16,19);taken.push([8,8,cw+24,30]);
   // you: the dot, which way you face, and the label (it gets first pick of the space)
@@ -694,28 +694,28 @@ function alertNow(title,body,lvl){
   try{if(AL.sw&&AL.sw.showNotification)AL.sw.showNotification(title,opt);else new Notification(title,opt);}catch(e){}
  }
 }
-const sideWords=b=>Math.abs(b)<6?'straight behind you':Math.abs(b)<25?'behind you, '+(b<0?'left':'right')+' side':'on your '+(b<0?'left':'right');
+const sideWords=b=>Math.abs(b)<6?'directly behind':Math.abs(b)<25?'behind, '+(b<0?'left':'right'):(b<0?'left':'right')+' side';
 // Call with every reading (live = a real jacket, not the demo). Returns true while motors are unplugged.
 function alertTick(d,live){
  const now=Date.now();
  if(!d||!d.j||!d.j.out||!live){AL.lvl=d?d.lvl:0;AL.cur=0;return !!(d&&d.j&&d.j.out);}
  if(!d.ok){if(!AL.radarBad)AL.radarBad=now;
-  if(!AL.radarSaid&&now-AL.radarBad>3000){AL.radarSaid=true;alertNow('Radar lost','The jacket can\'t see behind you right now.',0);}
+  if(!AL.radarSaid&&now-AL.radarBad>3000){AL.radarSaid=true;alertNow('Radar offline','No rear coverage until radar data resumes.',0);}
  }else{AL.radarBad=0;AL.radarSaid=false;}
  const L=d.hap?d.lvl:0;
  if(L>0){
   const msg=d.ar.toFixed(1)+' m, '+sideWords(d.brg);
   if(AL.cur===0||L>AL.cur){
-   AL.cur=L;alertNow(L>=3?'Urgent: right behind you':L==2?'Closing in':'Someone is following',msg,L);if(L==1)AL.followAt=now;
+   AL.cur=L;alertNow(L>=3?'Urgent':L==2?'Closing in':'Following',msg,L);if(L==1)AL.followAt=now;
   }else if(L==1&&now-AL.followAt>30000){AL.followAt=now;alertNow('Still following',msg,1);}
   AL.zeroAt=0;
  }else if(AL.cur){if(!AL.zeroAt)AL.zeroAt=now;if(now-AL.zeroAt>3000)AL.cur=0;}
  AL.lvl=L;
  return true;
 }
-function alertLinkLost(wasOut){if(wasOut)alertNow('Lost the jacket','No radar alerts until it reconnects.',0);}
+function alertLinkLost(wasOut){if(wasOut)alertNow('Connection lost','No alerts until the jacket reconnects.',0);}
 // the tab title blinks for a few seconds after an alert, so it shows from another tab
-setInterval(()=>{if(AL.flash&&Date.now()<AL.flash){const t=Math.floor(Date.now()/600)%2?'⚠ '+AL.title:'Rear Radar';if(document.title!==t)document.title=t;}
+setInterval(()=>{if(AL.flash&&Date.now()<AL.flash){const t=Math.floor(Date.now()/600)%2?'⚠ '+AL.title:'Nike Detect';if(document.title!==t)document.title=t;}
  else if(AL.flash){AL.flash=0;}},300);
 // Already allowed on an earlier visit: no need to tap the switch again
 if('Notification' in window&&window.isSecureContext&&Notification.permission==='granted'){AL.canNotify=true;
@@ -734,13 +734,13 @@ const CARE_SVG={
  unitOut:'<rect x="5.5" y="13" width="22" height="22" rx="5"/><circle cx="16.5" cy="24" r="3.4"/><path d="M12 13v-4M21 13v-4M31.5 24H43M38.5 19.5L43 24l-4.5 4.5"/>'
 };
 const careIcon=(id,cls)=>'<svg class="'+(cls||'csym')+'" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(CARE_SVG[id]||'')+'</svg>';
-function compositionLine(c){return c.map(p=>p.textile&&p.fibres.length?p.part+': '+p.fibres.map(f=>f.percent+'% '+f.fibre.toLowerCase()).join(', ')+' '+p.construction.toLowerCase():p.part+': '+p.construction.toLowerCase()).join(' · ');}
+function compositionLine(c){return c.map(p=>(p.textile&&p.fibres.length?p.part+': '+p.fibres.map(f=>f.percent+'% '+f.fibre.toLowerCase()).join(', ')+' '+p.construction.toLowerCase():p.part+': '+p.construction.toLowerCase())+(p.finish?' with '+p.finish.toLowerCase():'')).join(' · ');}
 // The small care card on the live pages (the full label and passport are on /care/)
 function renderCareCard(){
  const P=CARE_DATA;if(!$('careSyms'))return;
  $('careSyms').innerHTML=P.care.symbols.map(s=>'<div class="crow">'+careIcon(s.id)+'<div><b>'+s.title+'</b><small>'+s.text+'</small></div></div>').join('');
  setText('careComp',compositionLine(P.composition));
- if($('careOut'))$('careOut').innerHTML=careIcon('unitOut','')+'<span><b>Before washing:</b> '+P.care.beforeWashing.join(', ').toLowerCase().replace(/^./,c=>c.toUpperCase())+'. '+P.care.notes[0]+'.</span>';
+ if($('careOut'))$('careOut').innerHTML=careIcon('unitOut','')+'<span><b>Before washing:</b> '+P.care.beforeWashing.concat(P.care.notes).join('. ')+'.</span>';
 }
 
 
@@ -786,7 +786,6 @@ function drawRadar(cv,d,time){
   g.setLineDash(a==0?[]:[3,4]);g.strokeStyle='rgba(0,0,0,'+(a==0?.09:.06)+')';g.stroke();}
  g.setLineDash([]);
  for(let k=1;k<=MAXR;k++)label(k+' m',ox+5,oy-k*sc+9,rgba(C.ink2,.7));
- label('your left',10,h-8,rgba(C.ink2,.7));label('your right',w-10,h-8,rgba(C.ink2,.7),'right');
  // you
  const dot=(x,y,rr,col)=>{g.beginPath();g.arc(x,y,rr,0,Math.PI*2);g.fillStyle=col;g.fill();};
  dot(ox,oy,13,rgba(C.accent,.16));dot(ox,oy,8,'#fff');dot(ox,oy,5.5,C.accent);label('you',ox+17,oy,C.ink);
@@ -819,9 +818,9 @@ function paintRadar(){if(!raf)radarFrame();}
 let last=null,phase='idle',stale=false,badVer=null;
 function heroFor(){
  const d=last;
- if(badVer!==null)return {t:'Old firmware on the jacket',dt:badVer<2?'Upload v8 to it':'Update this page: the jacket sends packet v'+badVer,ic:'excl',sev:-1};
+ if(badVer!==null)return {t:'Firmware not supported',dt:badVer<2?'Flash v8.4 or later':'Page out of date: jacket sends packet v'+badVer,ic:'excl',sev:-1};
  if(!d){
-  if(phase=='reconnecting')return {t:'Reconnecting…',dt:'Lost the jacket',ic:'noant',sev:-1};
+  if(phase=='reconnecting')return {t:'Reconnecting…',dt:'Connection lost',ic:'noant',sev:-1};
   if(phase=='connecting')return {t:'Connecting…',dt:'',ic:'hour',sev:-1};
   if(phase=='connected')return {t:'Waiting…',dt:'',ic:'hour',sev:-1};
   return {t:'Not connected',dt:'',ic:'noant',sev:-1};
@@ -836,7 +835,7 @@ function heroFor(){
  const cl=live.filter(t=>t.c==3).sort((a,b)=>a.r-b.r),mv=live.filter(t=>t.c==2).sort((a,b)=>a.r-b.r);
  if(cl.length)return {t:'Closing in',dt:'Approaching from behind',dist:cl[0].r,ic:'excl',sev:2};
  if(mv.length)return {t:'Moving behind',dt:'Movement detected',dist:mv[0].r,ic:'walk',sev:1};
- return {t:'Clear',dt:'Nothing close behind you'+off,ic:'check',sev:0};
+ return {t:'Clear',dt:'No moving targets in range'+off,ic:'check',sev:0};
 }
 const AURA={'-1':C.accent,0:C.clear,1:C.moving,2:C.closing,3:C.urgent};
 let heroIcon='';
@@ -848,14 +847,14 @@ function renderHero(){
  if(h.dist!=null){setText('hNum',h.dist.toFixed(1));$('hDist').hidden=false;}else $('hDist').hidden=true;
  if(heroIcon!==h.ic){heroIcon=h.ic;$('hIcon').innerHTML=icon(h.ic,h.ic=='tri'?2.6:2.6);}
  const a=$('aura');a.style.backgroundColor=AURA[h.sev];a.style.opacity=h.sev>=2?.30:.18;
- // which sleeves the alert is using, and how hard: the near side stronger
+ // which motors the alert is using, and how hard: the near side stronger
  const showM=!!last&&badVer===null;$('mstrip').hidden=!showM;
  if(showM)[['mL',0],['mR',1]].forEach(([id,k])=>{const e=$(id),u=last.use[k]/100,on=u>0,strong=h.sev>=2;
   e.classList.toggle('on',on);
   if(strong){e.style.background=on?'rgba(255,255,255,'+(0.45+0.55*u).toFixed(2)+')':'';e.style.color=on?(h.sev==3?C.urgent:C.closing):'';}
   else{e.style.background=on?rgba(C.motor,(0.35+0.65*u).toFixed(2)):'';e.style.color=on?C.ink:'';}
  });
- const tt=last&&h.sev>=0?'Rear Radar: '+h.t+(h.dist!=null?' '+h.dist.toFixed(1)+' m':''):'Rear Radar';if(!(AL.flash&&Date.now()<AL.flash)&&document.title!==tt)document.title=tt;
+ const tt=last&&h.sev>=0?'Nike Detect: '+h.t+(h.dist!=null?' '+h.dist.toFixed(1)+' m':''):'Nike Detect';if(!(AL.flash&&Date.now()<AL.flash)&&document.title!==tt)document.title=tt;
 }
 
 // ---------- The cards ----------
@@ -872,8 +871,8 @@ function renderCards(){
  const th=$('thumb');if(pos===undefined)th.style.opacity=0;else{th.style.opacity=1;th.style.transform='translateX('+pos*100+'%)';}
  let st;
  if(d.set==2){
-  if(d.imu==0)st='No IMU found, so Auto acts like Standing';
-  else if(d.imu==1)st='IMU calibrating: keep it still';
+  if(d.imu==0)st='IMU not detected: Auto runs as Standing';
+  else if(d.imu==1)st='IMU calibrating: keep the unit still';
   else st=d.mode?'Auto: walking '+d.walk.toFixed(1)+' m/s ('+d.spm+' steps/min)':'Auto: standing';
  }else st=d.set==1?'Walking at '+d.walk.toFixed(1)+' m/s':'Standing';
  if(d.turn)st+=', turning';else if(d.hold)st+=', settling';
@@ -902,15 +901,15 @@ function renderCards(){
 }
 function renderWaiting(){
  const connected=phase=='connected';
- if(badVer!==null){setText('wTitle','Old firmware on the jacket');
-  setText('help','It sends an older Bluetooth format. Upload the v8 firmware to it, then connect again.');drawRadar($('c0'),null,0);return;}
- setText('wTitle',phase=='reconnecting'?'Reconnecting…':connected?'Connected':phase=='connecting'?'Connecting…':'Turn the jacket on');
+ if(badVer!==null){setText('wTitle','Firmware not supported');
+  setText('help','The jacket sends an older packet format. Flash firmware v8.4 or later, then reconnect.');drawRadar($('c0'),null,0);return;}
+ setText('wTitle',phase=='reconnecting'?'Reconnecting…':connected?'Connected':phase=='connecting'?'Connecting…':'Power on the jacket');
  const wifi='join the jacket\'s Wi-Fi, <b>'+WIFI_NAME+'</b> (password '+WIFI_PASS+'), then open <a href="http://192.168.4.1/">192.168.4.1</a>';
  if(!navigator.bluetooth)$('help').innerHTML=IOS?
-  'iPhone browsers can\'t use Bluetooth. Use the <b>RearRadar app</b>, or '+wifi+'. The demo works here.':
-  'This browser can\'t use Bluetooth from a web page. Open this page in <b>Google Chrome</b> (Mac, Windows or Android), or '+wifi+'. The demo works anywhere.';
- else setText('help',phase=='reconnecting'?'Lost the jacket. Trying again every 2 s.':connected?'Waiting for the first radar reading.':
-  'Click Connect, then pick RearRadar. The jacket needs firmware v8.');
+  'iOS browsers do not support Web Bluetooth. Use the <b>iOS app</b>, or '+wifi+'. Demo mode runs in this browser.':
+  'This browser does not support Web Bluetooth. Open this page in <b>Google Chrome</b> (macOS, Windows or Android), or '+wifi+'. Demo mode runs in any browser.';
+ else setText('help',phase=='reconnecting'?'Connection lost. Retrying every 2 s.':connected?'Waiting for the first radar packet.':
+  'Click Connect to pair with the jacket. Requires firmware v8.4 or later.');
  drawRadar($('c0'),null,0);
 }
 function render(){renderHero();renderCards();}
@@ -938,10 +937,10 @@ let times=[];
 function got(d){
  if(!d)return;
  if(d.badVersion!==undefined){badVer=d.badVersion;last=null;
-  status(d.badVersion<2?'The jacket is on old firmware: upload v8 to it':'Update this page: the jacket sends packet version '+d.badVersion);render();return;}
+  status(d.badVersion<2?'Firmware not supported: flash v8.4 or later':'Page out of date: jacket sends packet version '+d.badVersion);render();return;}
  badVer=null;lastPkt=Date.now();stale=false;
  const now=lastPkt;times.push(now);while(times.length&&now-times[0]>2000)times.shift();
- if(!demoT){status('Connected to '+(dev&&dev.name||'RearRadar'));setText('ups',Math.round(times.length/2)+' updates/s');}
+ if(!demoT){status('Connected to '+(dev&&dev.name||'the jacket'));setText('ups',Math.round(times.length/2)+' packets/s');}
  window.lastPacket=d;
  extrasFor(d,!demoT);
  if(BC)try{BC.postMessage({type:'pkt',d:d,demo:!!demoT});}catch(e){}
@@ -957,7 +956,7 @@ function onNotify(e){
 async function link(){
  if(!dev||!want)return;
  phase=phase=='reconnecting'?'reconnecting':'connecting';
- status((phase=='reconnecting'?'Reconnecting to ':'Connecting to ')+(dev.name||'RearRadar')+'…');render();
+ status((phase=='reconnecting'?'Reconnecting to ':'Connecting to ')+(dev.name||'the jacket')+'…');render();
  try{
   const srv=await dev.gatt.connect();
   const svc=await srv.getPrimaryService(SVC);
@@ -967,10 +966,10 @@ async function link(){
   await st.startNotifications();
   if(!want){dev.gatt.disconnect();return;}   // Disconnect was clicked while connecting
   stateChr=st;cmdChr=cm;lastPkt=Date.now();times=[];stale=false;phase='connected';
-  status('Connected to '+(dev.name||'RearRadar'));
+  status('Connected to '+(dev.name||'the jacket'));
   setUi();render();
  }catch(e){
-  status('Couldn\'t connect ('+e.message+'). Trying again…');
+  status('Connection failed ('+e.message+'). Retrying…');
   retry();
  }
 }
@@ -978,13 +977,13 @@ function retry(){clearTimeout(retryT);retryT=setTimeout(()=>{if(want&&dev&&!dev.
 function onGone(){
  alertLinkLost(wasOut);if(BC)try{BC.postMessage({type:'off'});}catch(e){}
  stateChr=null;cmdChr=null;
- if(want){phase='reconnecting';last=null;stale=false;status('Lost the jacket, reconnecting…');setUi();render();retry();}
+ if(want){phase='reconnecting';last=null;stale=false;status('Connection lost. Reconnecting…');setUi();render();retry();}
 }
 async function connect(){
- if(!navigator.bluetooth){status('No Bluetooth in this browser');return;}
+ if(!navigator.bluetooth){status('Web Bluetooth is not available in this browser');return;}
  stopDemo();
  try{dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}]});}
- catch(e){status(e.name=='NotFoundError'?'Nothing picked. Is the jacket on?':'Bluetooth: '+e.message);return;}
+ catch(e){status(e.name=='NotFoundError'?'No device selected. Check the jacket is powered on.':'Bluetooth: '+e.message);return;}
  dev.ongattserverdisconnected=onGone;
  want=true;phase='connecting';setUi();
  link();
@@ -998,7 +997,7 @@ function disconnect(){
 }
 let noteT=0;
 function send(cmd){
- if(demoT){noteT=Date.now();$('demoNote').hidden=false;status('Demo: a recording, so the buttons don\'t change it');return;}
+ if(demoT){noteT=Date.now();$('demoNote').hidden=false;status('Demo: recorded data. Controls are inactive.');return;}
  const ch=cmdChr;if(!ch)return;
  const data=new TextEncoder().encode(cmd);
  queue(()=>ch.writeValueWithResponse?ch.writeValueWithResponse(data):ch.writeValue(data));
@@ -1029,11 +1028,11 @@ document.querySelectorAll('.key').forEach(b=>{b.onclick=()=>send('t'+b.dataset.m
 $('bM').onclick=()=>{send('x');setText('bMt','Marked');setTimeout(()=>setText('bMt','Mark'),800);};
 $('bN').onclick=()=>{if(confirm('Clear the log and start a new one?'))send('n');};
 $('mo').onclick=async()=>{const out=!!(last&&last.j&&last.j.out);if(!out&&!demoT)await askNotify();send(out?'u0':'u1');};
-$('jNew').onclick=()=>{if(demoT){DL.reset();JD.reset(null);V3.paint();return;}if(confirm('Start a new journey from here? The route so far is cleared.'))send('j');};
+$('jNew').onclick=()=>{if(demoT){DL.reset();JD.reset(null);V3.paint();return;}if(confirm('Start a new journey from here? The current route will be cleared.'))send('j');};
 document.querySelectorAll('.round,.key,.wbtn,.toggle,.cta,.seg button,.chip,.mseg button').forEach(b=>b.classList.add('press'));
 
 // Nothing for 2 s while connected: say so (the link usually drops a few seconds later)
-setInterval(()=>{if(stateChr&&!demoT&&Date.now()-lastPkt>2000&&!stale){stale=true;status('Connected, but nothing arriving');setText('ups','');setUi();render();}},500);
+setInterval(()=>{if(stateChr&&!demoT&&Date.now()-lastPkt>2000&&!stale){stale=true;status('Connected. No packets received.');setText('ups','');setUi();render();}},500);
 addEventListener('resize',()=>{if(last){paintRadar();V3.paint();}else drawRadar($('c0'),null,0);});
 reduceMotion.addEventListener&&reduceMotion.addEventListener('change',()=>{if(last)paintRadar();});
 
@@ -1056,9 +1055,9 @@ function extrasFor(d,live){   // call with every reading
 function renderExtras(d){      // call from renderCards
  const j=d.j,J=curJ();
  const m=J.length();setText('jDist',m<1000?Math.round(m)+' m':(m/1000).toFixed(2)+' km');setText('jAl',String(J.alerts.length));
- J.noData=j?'Walk with the jacket on and your route builds up here':'The jacket needs firmware v8.3 for the journey';
+ J.noData=j?'No route data. The route plots once steps are detected.':'Journey requires firmware v8.4 or later';
  $('mo').setAttribute('aria-pressed',j&&j.out?'true':'false');$('mo').disabled=!j;
- setText('moSub',!j?'Needs firmware v8.3 on the jacket':j.out?'On: alerts come to this screen. Turn off when the motors are back in':'Alerts come to this screen instead of the sleeves');
+ setText('moSub',!j?'Requires firmware v8.4 or later':j.out?'On: alerts are sent to this device via push notification. Turn off once the motors are reconnected.':'Alerts are sent to this device via push notification instead of the motors');
  $('hOut').hidden=!(j&&j.out);
  renderPace(d);
  V3.paint();

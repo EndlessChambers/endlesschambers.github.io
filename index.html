@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rear Radar</title>
-<meta name="description" content="A radar in the back of the jacket watches behind you and buzzes the sleeve on the side someone is coming from.">
-<meta property="og:title" content="Rear Radar">
-<meta property="og:description" content="A radar in the back of the jacket watches behind you and buzzes the sleeve on the side someone is coming from.">
+<title>Nike Detect</title>
+<meta name="description" content="Rear-facing 24 GHz radar at the centre back. Two vibration motors on the upper back signal which side a target approaches from.">
+<meta property="og:title" content="Nike Detect">
+<meta property="og:description" content="Rear-facing 24 GHz radar at the centre back. Two vibration motors on the upper back signal which side a target approaches from.">
+<link rel="icon" href="data:,">
 <meta name="theme-color" content="#ffffff">
 <!--
-  The page the jacket's NFC tag opens. If the RearRadar app is installed (and linked to this
-  site, see .well-known/apple-app-site-association) the iPhone opens the app instead and never
-  shows this page. Otherwise: Get the proto app, or Continue in browser (Bluetooth in Chrome,
-  or the jacket's own Wi-Fi page on an iPhone, where no browser can use Bluetooth).
+  Nike Detect landing page: the page the jacket's NFC tag (YKK TouchLink zipper pull) opens.
+  If the iOS app (Xcode project RearRadar) is installed and linked to this site (see
+  .well-known/apple-app-site-association) the iPhone opens the app instead and never shows this
+  page. Otherwise: the iOS app, or the browser (Bluetooth in Chrome, or the jacket's own Wi-Fi
+  page on an iPhone, where no browser can use Bluetooth).
 -->
 <script>
 // ===== Edit this one line when you have a TestFlight public link =====
@@ -137,37 +139,37 @@ footer{margin-top:6px;text-align:center;font-size:12px;color:var(--ink2);opacity
     <circle cx="175" cy="190" r="14" fill="#0A7AFF" fill-opacity=".16"/><circle cx="175" cy="190" r="8.5" fill="#fff"/><circle cx="175" cy="190" r="6" fill="#0A7AFF"/>
    </svg>
   </div>
-  <h1>Rear Radar</h1>
-  <p class="lead">A radar in the back of this jacket watches behind you, and buzzes the sleeve on the side someone is coming from.</p>
+  <h1>Nike Detect</h1>
+  <p class="lead">Rear-facing 24 GHz radar at the centre back. Two vibration motors on the upper back signal which side a target approaches from.</p>
  </section>
 
  <div class="choices" id="choices">
   <a id="app" class="choice glass" href="#">
    <span class="cicon" id="appI"></span>
-   <span class="ct"><b>Get the proto app</b><small id="appSub"></small></span>
+   <span class="ct"><b>iOS app</b><small id="appSub"></small></span>
    <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.5L8.5 6 4 10.5"/></svg>
   </a>
   <a id="web" class="choice glass" href="#">
    <span class="cicon" id="webI"></span>
-   <span class="ct"><b>Continue in browser</b><small id="webSub"></small></span>
+   <span class="ct"><b>Open in browser</b><small id="webSub"></small></span>
    <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.5L8.5 6 4 10.5"/></svg>
   </a>
  </div>
- <p class="links" id="links"><a id="open" href="rearradar://open" hidden>Already have the app? Open it</a><a id="demo" href="live.html#demo">Watch the demo</a><a href="care/">Care label</a><a href="glasses/">Glasses view</a></p>
+ <p class="links" id="links"><a id="open" href="rearradar://open" hidden>Open the iOS app</a><a id="demo" href="live.html#demo">Demo</a><a href="care/">Care and passport</a><a href="glasses/">Glasses view</a></p>
 
  <section id="wifi" class="glass card" hidden>
   <div><h2>Live view over the jacket's Wi-Fi</h2><p class="sub" id="wifiWhy"></p></div>
   <ol class="steps">
-   <li><span class="num">1</span><div class="sbody"><b>Join the jacket's Wi-Fi</b><p id="where"></p>
+   <li><span class="num">1</span><div class="sbody"><b>Join the jacket's Wi-Fi access point</b><p id="where"></p>
     <div class="cred"><div class="cv"><div><small>Network</small><code>LD2450-Radar</code></div><div><small>Password</small><code id="pw">radar1234</code></div></div><button class="mini" id="copy">Copy</button></div></div></li>
-   <li><span class="num">2</span><div class="sbody"><b>Come back here and open it</b>
-    <a class="cta" id="go" href="http://192.168.4.1/">Open the live view</a></div></li>
+   <li><span class="num">2</span><div class="sbody"><b>Return to this page and open the live view</b>
+    <a class="cta" id="go" href="http://192.168.4.1/">Open 192.168.4.1</a></div></li>
   </ol>
-  <p class="note">Your phone may say No Internet Connection on that network. That's normal, it's only the jacket. Switch back to your usual Wi-Fi when you're done.</p>
-  <p class="note" id="chrome" hidden>Or open this page in Google Chrome to connect over Bluetooth instead.</p>
+  <p class="note">The access point has no internet uplink, so the phone reports no internet connection. Rejoin your usual network afterwards.</p>
+  <p class="note" id="chrome" hidden>Alternative: open this page in Google Chrome to connect over Bluetooth.</p>
  </section>
 
- <footer>Prototype</footer>
+ <footer>Prototype V3 · Lucas Miller</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -195,10 +197,10 @@ function setup(){
  // Get the proto app: TestFlight on the iPhone. The app is iPhone only.
  if(haveApp){app.href=TESTFLIGHT;app.rel='noopener';}
  else{app.removeAttribute('href');app.classList.add('off');app.setAttribute('aria-disabled','true');}
- $('appSub').textContent=IOS?(haveApp?'Free beta through TestFlight':'Not out yet'):(haveApp?'For iPhone, free beta through TestFlight':'For iPhone, not out yet');
+ $('appSub').textContent=IOS?(haveApp?'TestFlight beta':'Not released'):(haveApp?'iPhone only. TestFlight beta':'iPhone only. Not released');
  // Continue in browser: Bluetooth where the browser has it, the jacket's own Wi-Fi page everywhere else
- if(BT){web.href='live.html';$('webSub').textContent='Connects to the jacket over Bluetooth';}
- else{web.href='#wifi';web.onclick=e=>{e.preventDefault();showWifi();};$('webSub').textContent='Live view over the jacket\'s Wi-Fi, nothing to install';}
+ if(BT){web.href='live.html';$('webSub').textContent='Live view over Bluetooth Low Energy';}
+ else{web.href='#wifi';web.onclick=e=>{e.preventDefault();showWifi();};$('webSub').textContent='Live view over the jacket\'s Wi-Fi access point';}
  // The likely pick goes first and gets the blue: the app on an iPhone (once it's out), the browser elsewhere
  const appFirst=IOS&&haveApp;
  (appFirst?app:web).classList.add('primary');
@@ -206,15 +208,15 @@ function setup(){
  // On an iPhone: open the app if it's already on there (the NFC tag does this by itself once the
  // app is linked to this website, but this always works)
  if(IOS)$('open').hidden=false;
- $('wifiWhy').textContent=IOS?'iPhone browsers can\'t use Bluetooth, so the jacket makes its own small Wi-Fi network for this.':
-  BT?'For when Bluetooth won\'t connect. The jacket makes its own small Wi-Fi network.':
-  'This browser can\'t use Bluetooth, so the jacket makes its own small Wi-Fi network for this.';
- $('where').textContent=IOS?'Open Settings, tap Wi-Fi, then pick it from the list.':
-  ANDROID?'Open Settings, then Wi-Fi, then pick it from the list.':
-  MAC?'Click the Wi-Fi icon in the menu bar, then pick it.':'Pick it from your Wi-Fi networks.';
+ $('wifiWhy').textContent=IOS?'iOS browsers do not support Web Bluetooth. The jacket runs its own Wi-Fi access point for the live view.':
+  BT?'Fallback when Bluetooth is unavailable. The jacket runs its own Wi-Fi access point.':
+  'This browser does not support Web Bluetooth. The jacket runs its own Wi-Fi access point for the live view.';
+ $('where').textContent=IOS?'Settings > Wi-Fi':
+  ANDROID?'Settings > Wi-Fi':
+  MAC?'Wi-Fi menu in the menu bar':'Wi-Fi settings';
  $('chrome').hidden=BT||IOS;
  if(BT){   // Bluetooth is the main way here, the Wi-Fi card is the backup
-  const a=document.createElement('a');a.href='#wifi';a.textContent='Use the jacket\'s Wi-Fi';
+  const a=document.createElement('a');a.href='#wifi';a.textContent='Wi-Fi mode';
   a.onclick=e=>{e.preventDefault();showWifi();};
   $('links').append(a);
  }
