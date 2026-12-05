@@ -14,6 +14,8 @@
   Since v8.3: the steps bar at the bottom, the 3D journey, Motors unplugged (this page alerts
   with a notification, a sound and the tab title instead), the care card, and every reading is
   passed to the glasses view (glasses/) open in another tab of the same Chrome.
+  GPS button on the Journey card: the phone's location (Geolocation API) corrects the IMU route's
+  heading drift and scale. In practice Android Chrome, the only phone browser with Web Bluetooth.
   The Bluetooth name, the Wi-Fi name and the internal keys still say RearRadar / LD2450-Radar /
   rear-radar: they live in the firmware and in saved browser data, so they are left as they are.
 -->
@@ -217,6 +219,9 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
 .chip{height:34px;padding:0 14px;border-radius:17px;background:var(--fill);font-family:var(--round);font-size:14px;font-weight:600;
  display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none;transition:transform .12s ease,opacity .12s ease}
 .chip.blue{background:rgba(10,122,255,.12);color:var(--accent)}
+.chip[aria-pressed="true"]{background:rgba(10,122,255,.12);color:var(--accent)}
+.chip:disabled{opacity:.4}
+.chip svg{width:14px;height:14px}
 .jbar .chip:last-child{margin-left:auto}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
@@ -281,12 +286,12 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
    </section>
 
    <section id="journeyCard" class="glass card" hidden>
-    <div class="chead"><h2>Journey</h2><p>Dead-reckoned route from IMU step and heading data, with rear detections plotted along it</p></div>
+    <div class="chead"><h2>Journey</h2><p id="jSub">Dead-reckoned route from IMU step and heading data, with rear detections plotted along it</p></div>
     <canvas id="j3" class="j3d" aria-label="Route in 3D"></canvas>
-    <div class="jbar"><div class="mseg"><button id="jF" aria-pressed="true">Follow</button><button id="jR" aria-pressed="false">Full route</button></div><div class="mseg"><button id="jT" aria-pressed="true">Time</button><button id="jL" aria-pressed="false">Flat</button></div><button class="chip" id="jNew">New journey</button></div>
+    <div class="jbar"><div class="mseg"><button id="jF" aria-pressed="true">Follow</button><button id="jR" aria-pressed="false">Full route</button></div><div class="mseg"><button id="jT" aria-pressed="true">Time</button><button id="jL" aria-pressed="false">Flat</button></div><button class="chip" id="jG" aria-pressed="false" title="Correct the route with this phone's GPS"><span id="jGi"></span>GPS</button><button class="chip" id="jNew">New journey</button></div>
     <div class="legend"><span><i style="background:#0A7AFF"></i>You</span><span><i style="background:#FF9500"></i>Moving</span><span><i style="background:#FF3B30"></i>Closing in</span><span><i class="ring"></i>Alert</span></div>
     <div class="tiles"><div class="tile"><b id="jDist">0 m</b><small>distance</small></div><div class="tile"><b id="jAl">0</b><small>alerts</small></div></div>
-    <p class="note" id="jNote">IMU dead reckoning, no GPS: path shape is accurate, heading drifts a few degrees per minute. Drag to rotate, pinch to zoom, double-tap to reset. Time mode plots elapsed time on the vertical axis, so a target holding your pace appears as a parallel track.</p>
+    <p class="note"><span id="jNote">IMU dead reckoning, no GPS: path shape is accurate, heading drifts a few degrees per minute.</span> Drag to rotate, pinch to zoom, double-tap to reset. Time mode plots elapsed time on the vertical axis, so a target holding your pace appears as a parallel track.</p>
    </section>
   </div>
 
@@ -413,6 +418,7 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
 // Icons drawn to sit next to SF Symbols (24 x 24, round ends)
 const P={
+ pin:'<path d="M12 21s-6.2-5.4-6.2-10.6a6.2 6.2 0 0 1 12.4 0C18.2 15.6 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.3"/>',
  check:'<path d="M5.5 12.6l4.3 4.2 8.7-9.1"/>',
  excl:'<path d="M12 5v9"/><circle cx="12" cy="18.7" r="1.6" fill="currentColor" stroke="none"/>',
  tri:'<path fill="currentColor" stroke="none" d="M10.27 3.9a2 2 0 0 1 3.46 0l8.05 13.95A2 2 0 0 1 20.05 20.85H3.95a2 2 0 0 1-1.73-3L10.27 3.9z"/>'+
@@ -430,6 +436,7 @@ const P={
 };
 const icon=(n,w)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||2.4)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>';
 ['stD','pD','sD'].forEach(id=>$(id).innerHTML=icon('minus',2.6));
+$('jGi').innerHTML=icon('pin',2.2);
 ['stU','pU','sU'].forEach(id=>$(id).innerHTML=icon('plus',2.6));
 $('bD2i').innerHTML=icon('play');$('wIcon').innerHTML=icon('ant',2.2);
 
@@ -447,24 +454,123 @@ function parseJourney(dv,o){            // the 13-byte journey block after the t
 // Where a target is on the journey map: wearer at (j.x, j.y) facing j.h; target tx to your right, ty behind you
 function toWorld(j,tx,ty){const a=j.h*Math.PI/180,s=Math.sin(a),c=Math.cos(a);return [j.x+tx*c-ty*s,j.y-tx*s-ty*c];}
 
+// ---------- GPS fusion START (pure functions, no page state: tools/test_gps_fusion.mjs tests them) ----------
+// The IMU route keeps its shape from step to step, but its heading drifts a few degrees a minute and
+// its scale carries any error in the step length. Phone GPS is the opposite: about ±5 m of noise
+// in the open, but no drift. So the IMU keeps the shape and GPS fixes the slow parts:
+//  1. one weighted fit (2D similarity, Umeyama) of the route onto the fixes: rotation to north,
+//     and scale once the route spans enough ground to measure it;
+//  2. what's left (mostly heading drift) as an offset that changes slowly, a Gaussian-weighted
+//     mean of the leftovers over about 40 s, held level across gaps and past the last fix;
+//  3. fixes worse than ±25 m are not used; fixes far off that smoothed line are dropped and the
+//     fit is done again.
+// The result is drawn in the jacket's own frame (start facing up), so the picture doesn't turn
+// when GPS locks on: display = s * route + R(-th) * offset(t). North in that frame is (sin th, cos th).
+const GEO={MAX_ACC:25,SIGMA:40,RIDGE:0.05,MIN_FIX:10,MIN_SPREAD:12,SCALE_SPREAD:30,S_MIN:0.7,S_MAX:1.4,MAX_GRID:1000};
+function geoENU(lat,lon,o){const R=6371008.8,k=Math.PI/180;return [(lon-o.lon)*k*R*Math.cos(o.lat*k),(lat-o.lat)*k*R];}
+function imuAt(P,t){        // route position at time t, straight between points, held at the ends
+ const n=P.length;if(t<=P[0].t)return [P[0].x,P[0].y];if(t>=P[n-1].t)return [P[n-1].x,P[n-1].y];
+ let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(P[m].t<=t)lo=m;else hi=m;}
+ const a=P[lo],b=P[hi],u=(t-a.t)/((b.t-a.t)||1);return [a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u];
+}
+function geoSim(A,useScale){ // weighted similarity fit: GPS = s R(th) IMU + T; spread = RMS radius of the IMU anchors
+ let W=0,ix=0,iy=0,ge=0,gn=0;
+ for(const a of A){W+=a.w;ix+=a.w*a.ix;iy+=a.w*a.iy;ge+=a.w*a.e;gn+=a.w*a.n;}
+ ix/=W;iy/=W;ge/=W;gn/=W;
+ let C=0,S=0,V=0;
+ for(const a of A){const ax=a.ix-ix,ay=a.iy-iy,bx=a.e-ge,by=a.n-gn;C+=a.w*(ax*bx+ay*by);S+=a.w*(ax*by-ay*bx);V+=a.w*(ax*ax+ay*ay);}
+ const th=Math.atan2(S,C);
+ const s=useScale&&V>0?Math.max(GEO.S_MIN,Math.min(GEO.S_MAX,Math.hypot(C,S)/V)):1;
+ const c=Math.cos(th),sn=Math.sin(th);
+ return {th:th,s:s,T:[ge-s*(c*ix-sn*iy),gn-s*(sn*ix+c*iy)],spread:Math.sqrt(V/W)};
+}
+function geoRes(a,f){const c=Math.cos(f.th),sn=Math.sin(f.th);return [a.e-(f.s*(c*a.ix-sn*a.iy)+f.T[0]),a.n-(f.s*(sn*a.ix+c*a.iy)+f.T[1])];}
+function geoOffsets(A,f,tA,tB){   // the slow offset (east, north) against time, on a grid
+ // A Gaussian-weighted straight-line fit through the leftovers around each grid time (local linear,
+ // not a plain average), so the newest end, where the fixes are all on one side, doesn't lag behind.
+ const sig=GEO.SIGMA,span=Math.max(0,tB-tA),dt=Math.max(2,span/GEO.MAX_GRID),n=Math.floor(span/dt)+2;
+ const ox=new Float64Array(n),oy=new Float64Array(n),ok=new Uint8Array(n),R=A.map(a=>geoRes(a,f));
+ let j0=0;
+ for(let g=0;g<n;g++){const t=tA+g*dt;let s0=0,s1=0,s2=0,rx=0,ry=0,qx=0,qy=0;
+  while(j0<A.length&&A[j0].t<t-3*sig)j0++;
+  for(let j=j0;j<A.length&&A[j].t<=t+3*sig;j++){const u=A[j].t-t,d=u/sig,k=Math.exp(-0.5*d*d)*A[j].w;
+   s0+=k;s1+=k*u;s2+=k*u*u;rx+=k*R[j][0];ry+=k*R[j][1];qx+=k*u*R[j][0];qy+=k*u*R[j][1];}
+  if(s0<0.02)continue;
+  s2+=GEO.RIDGE*s0*sig*sig;               // a little ridge on the slope keeps a lopsided window steady
+  const det=s0*s2-s1*s1;ok[g]=1;
+  if(det>1e-12){let bx=(s0*qx-s1*rx)/det,by=(s0*qy-s1*ry)/det;const bl=Math.hypot(bx,by);
+   if(bl>1){bx/=bl;by/=bl;}           // drift can't move the offset faster than 1 m/s
+   ox[g]=(rx-s1*bx)/s0;oy[g]=(ry-s1*by)/s0;}
+  else{ox[g]=rx/s0;oy[g]=ry/s0;}}
+ let prev=-1;                     // no fixes nearby: straight across gaps, held level at the ends
+ for(let g=0;g<n;g++){if(!ok[g])continue;
+  if(prev<0)for(let q=0;q<g;q++){ox[q]=ox[g];oy[q]=oy[g];}
+  else for(let q=prev+1;q<g;q++){const u=(q-prev)/(g-prev);ox[q]=ox[prev]+(ox[g]-ox[prev])*u;oy[q]=oy[prev]+(oy[g]-oy[prev])*u;}
+  prev=g;}
+ if(prev>=0)for(let q=prev+1;q<n;q++){ox[q]=ox[prev];oy[q]=oy[prev];}
+ return {at:function(t){let u=(t-tA)/dt;if(!(u>0))u=0;if(u>n-1)u=n-1;const g=Math.floor(u),h=Math.min(n-1,g+1),r=u-g;
+  return [ox[g]+(ox[h]-ox[g])*r,oy[g]+(oy[h]-oy[g])*r];}};
+}
+// route P [{t,x,y}] (journey frame, metres) and fixes F [{t,e,n,a}] (east/north metres, accuracy)
+// -> {ok, used, acc, spread, ...}; when ok: s, th, T, off (offset at time t), scaled, rms
+function geoFuse(P,F){
+ const out={ok:false,used:0,acc:null,spread:0};
+ if(!P||P.length<2||!F||!F.length)return out;
+ const tA=P[0].t,tB=P[P.length-1].t;
+ let A=[];
+ for(const f of F){if(!(f.a<=GEO.MAX_ACC)||f.t<tA-2||f.t>tB+3)continue;
+  const I=imuAt(P,f.t);A.push({t:f.t,ix:I[0],iy:I[1],e:f.e,n:f.n,a:f.a,w:1/Math.max(9,f.a*f.a)});}
+ out.used=A.length;
+ if(A.length){const q=A.map(a=>a.a).sort((x,y)=>x-y);out.acc=q[q.length>>1];}
+ if(A.length<GEO.MIN_FIX)return out;
+ A.sort((x,y)=>x.t-y.t);
+ let f=geoSim(A,false);out.spread=f.spread;
+ if(f.spread<GEO.MIN_SPREAD)return out;
+ const scaled=f.spread>=GEO.SCALE_SPREAD;
+ if(scaled)f=geoSim(A,true);
+ let off=geoOffsets(A,f,tA,tB);
+ // What's left after the smooth offset is GPS noise. Fixes far outside its usual size (three times
+ // the median, at least 8 m) are reflections or jumps: drop them and fit again, twice. If that
+ // would drop more than 30 % of the fixes, something else is going on, so keep them all.
+ const A0=A;
+ for(let pass=0;pass<2;pass++){
+  const q=A0.map(a=>{const r=geoRes(a,f),o=off.at(a.t);return Math.hypot(r[0]-o[0],r[1]-o[1]);});
+  const lim=Math.max(8,3*q.slice().sort((x,y)=>x-y)[q.length>>1]),keep=A0.filter((a,i)=>q[i]<=lim);
+  if(keep.length<GEO.MIN_FIX||keep.length<0.7*A0.length||keep.length===A.length)break;
+  A=keep;f=geoSim(A,scaled);off=geoOffsets(A,f,tA,tB);
+ }
+ let se=0,sw=0;for(const a of A){const r=geoRes(a,f),o=off.at(a.t);se+=a.w*((r[0]-o[0])**2+(r[1]-o[1])**2);sw+=a.w;}
+ return Object.assign(out,{ok:true,used:A.length,spread:f.spread,s:f.s,th:f.th,T:f.T,off:off,scaled:scaled,rms:Math.sqrt(se/sw)});
+}
+function geoDisplay(fit){   // journey frame -> corrected journey frame
+ const c=Math.cos(fit.th),sn=Math.sin(fit.th);
+ return function(x,y,t){const o=fit.off.at(t);return [fit.s*x+c*o[0]+sn*o[1],fit.s*y-sn*o[0]+c*o[1]];};
+}
+function geoWorld(fit){     // journey frame -> east/north metres from the first fix
+ const c=Math.cos(fit.th),sn=Math.sin(fit.th);
+ return function(x,y,t){const o=fit.off.at(t);return [fit.s*(c*x-sn*y)+fit.T[0]+o[0],fit.s*(sn*x+c*y)+fit.T[1]+o[1]];};
+}
+// ---------- GPS fusion END ----------
+
 function makeJourney(storeKey){
- const J={id:null,pts:[],seen:[],alerts:[],tick:{t:-1,at:0},seenAt:{},lvl:0,cur:null,savedAt:0,key:storeKey||null,demo:null};
- J.reset=function(id){J.id=id;J.pts=[];J.seen=[];J.alerts=[];J.tick={t:-1,at:0};J.seenAt={};J.lvl=0;J.cur=null;J.save(true);};
+ const J={id:null,pts:[],seen:[],alerts:[],gps:[],geo:null,tick:{t:-1,at:0},lastAt:0,seenAt:{},lvl:0,cur:null,savedAt:0,key:storeKey||null,demo:null};
+ J.reset=function(id){J.id=id;J.pts=[];J.seen=[];J.alerts=[];J.gps=[];J.geo=null;J._fit=null;J._fk='';J.tick={t:-1,at:0};J.seenAt={};J.lvl=0;J.cur=null;J.save(true);};
  J.save=function(force){
   if(!J.key||J.id===null)return;const t=Date.now();if(!force&&t-J.savedAt<5000)return;J.savedAt=t;
-  try{localStorage.setItem(J.key,JSON.stringify({id:J.id,pts:J.pts,seen:J.seen,alerts:J.alerts}));}catch(e){}
+  try{localStorage.setItem(J.key,JSON.stringify({id:J.id,pts:J.pts,seen:J.seen,alerts:J.alerts,gps:J.gps,geo:J.geo}));}catch(e){}
  };
  J.load=function(id){
   if(!J.key)return false;
   try{const s=JSON.parse(localStorage.getItem(J.key)||'null');
-   if(s&&s.id===id&&Array.isArray(s.pts)){J.id=id;J.pts=s.pts;J.seen=s.seen||[];J.alerts=s.alerts||[];return true;}}catch(e){}
+   if(s&&s.id===id&&Array.isArray(s.pts)){J.id=id;J.pts=s.pts;J.seen=s.seen||[];J.alerts=s.alerts||[];
+    J.gps=Array.isArray(s.gps)?s.gps:[];J.geo=s.geo||null;return true;}}catch(e){}
   return false;
  };
  const thin=a=>{const keep=a.length>>1,out=[];for(let i=0;i<keep;i+=2)out.push(a[i]);return out.concat(a.slice(keep));};
  // Call with every reading. Returns true when the picture changed.
  J.add=function(d){
   const j=d&&d.j;if(!j)return false;
-  const now=Date.now();
+  const now=Date.now();J.lastAt=now;
   if(J.id!==j.id&&!(J.id===null&&J.load(j.id)))J.reset(j.id);
   if(j.t!==J.tick.t)J.tick={t:j.t,at:now};
   const tj=j.t+Math.min(0.99,(now-J.tick.at)/1000);   // the jacket sends whole seconds: add the fraction
@@ -498,6 +604,42 @@ function makeJourney(storeKey){
   J.lvl=d.lvl;
   if(changed)J.save(false);
   return changed;
+ };
+ // A phone GPS fix: stored against the jacket's clock (journey seconds), as east/north metres from
+ // the journey's first fix. Returns why it wasn't used, if it wasn't.
+ J.addFix=function(lat,lon,acc,ts){
+  if(J.id===null||J.tick.t<0)return 'nojourney';
+  if(Date.now()-J.lastAt>5000)return 'stale';
+  if(!J.geo)J.geo={lat:lat,lon:lon};
+  const en=geoENU(lat,lon,J.geo),t=J.tick.t+(ts-J.tick.at)/1000;
+  J.gps.push({t:+t.toFixed(2),e:+en[0].toFixed(2),n:+en[1].toFixed(2),a:+(+acc).toFixed(1)});
+  if(J.gps.length>4000)J.gps=thin(J.gps);
+  J.save(false);return 'ok';
+ };
+ J.geoFit=function(){        // refit when fixes or the route changed, at most once a second
+  if(!J.gps.length)return null;
+  const k=J.gps.length+':'+J.pts.length,now=Date.now();
+  if(k!==J._fk&&(!J._fit||now-(J._fat||0)>=1000||J.gps.length!==J._fg)){
+   J._fk=k;J._fat=now;J._fg=J.gps.length;J._fit=geoFuse(J.pts,J.gps);J._fv=(J._fv||0)+1;}
+  return J._fit;
+ };
+ // What the 3D view draws: the route as recorded, or corrected once the GPS fit holds
+ J.view=function(){
+  const f=J.geoFit();
+  if(!f||!f.ok)return {pts:J.pts,seen:J.seen,alerts:J.alerts,north:null,dh:0,fit:f};
+  if(J._vv!==J._fv||J._vp!==J.pts||J._vpn!==J.pts.length||J._vs!==J.seen||J._vsn!==J.seen.length){
+   const D=geoDisplay(f);J._D=D;
+   J._vpts=J.pts.map(p=>{const q=D(p.x,p.y,p.t);return {t:p.t,x:q[0],y:q[1],h:p.h};});
+   J._vseen=J.seen.map(o=>{const q=D(o.x,o.y,o.t);return Object.assign({},o,{x:q[0],y:q[1]});});
+   // the facing arrow turns with the route: compare the last ~5 m before and after correction
+   let dh=0;const P=J.pts,V=J._vpts,n=P.length;
+   for(let i=n-2;i>=0;i--){const ix=P[n-1].x-P[i].x,iy=P[n-1].y-P[i].y;
+    if(Math.hypot(ix,iy)>=5){const vx=V[n-1].x-V[i].x,vy=V[n-1].y-V[i].y;dh=(Math.atan2(vx,vy)-Math.atan2(ix,iy))*180/Math.PI;break;}}
+   J._dh=((dh+540)%360)-180;
+   J._vv=J._fv;J._vp=J.pts;J._vpn=J.pts.length;J._vs=J.seen;J._vsn=J.seen.length;}
+  const D=J._D;
+  const al=J.alerts.map(a=>{const p=D(a.x,a.y,a.t),q=D(a.wx,a.wy,a.t);return Object.assign({},a,{x:p[0],y:p[1],wx:q[0],wy:q[1]});});
+  return {pts:J._vpts,seen:J._vseen,alerts:al,north:[Math.sin(f.th),Math.cos(f.th)],dh:J._dh,fit:f};
  };
  J.length=function(){let m=0;for(let i=1;i<J.pts.length;i++)m+=Math.hypot(J.pts[i].x-J.pts[i-1].x,J.pts[i].y-J.pts[i-1].y);return m;};
  return J;
@@ -544,7 +686,7 @@ function makeView3D(cv,getJ,col){
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
   const w=r.width,h=r.height;g.clearRect(0,0,w,h);
-  const J=getJ(),pts=J.pts,seen=J.seen,al=J.alerts;
+  const J=getJ(),VW=J.view(),pts=VW.pts,seen=VW.seen,al=VW.alerts;
   const font=(s,wt)=>(wt||500)+' '+s+'px '+col.font;
   if(!pts.length){g.font=font(13);g.fillStyle=col.ink2;g.textAlign='center';g.textBaseline='middle';
    g.fillText(J.noData||'No route data. The route plots once steps are detected.',w/2,h/2);return;}
@@ -599,9 +741,18 @@ function makeView3D(cv,getJ,col){
    for(const q of taken)if(r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1])return;
    taken.push(r);g.fillStyle=c;g.textAlign='left';g.textBaseline='middle';g.fillText(txt,x,y);};
   // the caption first, in a little pill at the top left
-  const cap='Grid '+step+' m'+(k>0?'  ·  z = time':'');g.font=font(11);const cw=g.measureText(cap).width;
+  const cap='Grid '+step+' m'+(k>0?'  ·  z = time':'')+(VW.north?'  ·  GPS':'');g.font=font(11);const cw=g.measureText(cap).width;
   g.fillStyle='rgba(255,255,255,.8)';g.beginPath();if(g.roundRect)g.roundRect(8,8,cw+16,22,11);else g.rect(8,8,cw+16,22);g.fill();
   g.fillStyle=col.ink2;g.textAlign='left';g.textBaseline='middle';g.fillText(cap,16,19);taken.push([8,8,cw+24,30]);
+  // north, once GPS has fixed the route's rotation: a dial at the top right, its pointer on the rim
+  if(VW.north){const L=Math.max(2,R0*0.25),a0=prj([tgt[0],tgt[1],0]),a1=prj([tgt[0]+VW.north[0]*L,tgt[1]+VW.north[1]*L,0]);
+   if(a0&&a1){let dx=a1[0]-a0[0],dy=a1[1]-a0[1];const dl=Math.hypot(dx,dy);
+    if(dl>0.5){dx/=dl;dy/=dl;const cx=w-24,cy=24,rr=13,tx=cx+dx*rr,ty=cy+dy*rr,qx=-dy,qy=dx;
+     g.beginPath();g.arc(cx,cy,rr,0,Math.PI*2);g.fillStyle='rgba(255,255,255,.85)';g.fill();g.lineWidth=1;g.strokeStyle='rgba(0,0,0,.10)';g.stroke();
+     g.beginPath();g.moveTo(tx+dx*5,ty+dy*5);g.lineTo(tx+qx*4.5-dx*1.5,ty+qy*4.5-dy*1.5);g.lineTo(tx-qx*4.5-dx*1.5,ty-qy*4.5-dy*1.5);g.closePath();
+     g.fillStyle=col.accent;g.fill();
+     g.font=font(11,700);g.fillStyle=col.ink;g.textAlign='center';g.textBaseline='middle';g.fillText('N',cx,cy+0.5);
+     taken.push([cx-rr-8,cy-rr-8,w,cy+rr+8]);}}}
   // you: the dot, which way you face, and the label (it gets first pick of the space)
   const me=prj([cur.x,cur.y,Z(cur.t)]);
   // alerts: a ring where it started, a thin line to where you were, a stalk to the ground
@@ -615,7 +766,7 @@ function makeView3D(cv,getJ,col){
   // start
   const s0=prj([pts[0].x,pts[0].y,Z(pts[0].t)]);
   if(s0){g.beginPath();g.arc(s0[0],s0[1],5,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.lineWidth=2;g.strokeStyle=col.grey;g.stroke();}
-  if(me){const a=cur.h*Math.PI/180,tip=prj([cur.x+Math.sin(a)*Math.max(1.5,ext*0.04),cur.y+Math.cos(a)*Math.max(1.5,ext*0.04),Z(cur.t)]);
+  if(me){const a=(cur.h+(VW.dh||0))*Math.PI/180,tip=prj([cur.x+Math.sin(a)*Math.max(1.5,ext*0.04),cur.y+Math.cos(a)*Math.max(1.5,ext*0.04),Z(cur.t)]);
    if(tip){g.beginPath();g.moveTo(me[0],me[1]);g.lineTo(tip[0],tip[1]);g.strokeStyle=col.accent;g.lineWidth=2.5;g.lineCap='round';g.stroke();g.lineCap='butt';}
    g.beginPath();g.arc(me[0],me[1],11,0,Math.PI*2);g.fillStyle=col.rgba(col.accent,.16);g.fill();
    g.beginPath();g.arc(me[0],me[1],6.5,0,Math.PI*2);g.fillStyle='#fff';g.fill();
@@ -630,8 +781,8 @@ function makeView3D(cv,getJ,col){
 
 // ---------- Steps and pace (the bar at the bottom). Tap it to switch km / miles ----------
 let UNITS=(()=>{try{return localStorage.getItem('rr-units');}catch(e){return null;}})()||(/^en-US/i.test(navigator.language||'')?'mi':'km');
-function paceOf(d){
- const j=d&&d.j,steps=j?j.steps:(d?d.steps:0),sl=d?d.sl:0.7,spm=d?d.spm:0;
+function paceOf(d,k){        // k: GPS correction to the step length, 1 without GPS
+ const j=d&&d.j,steps=j?j.steps:(d?d.steps:0),sl=(d?d.sl:0.7)*(k||1),spm=d?d.spm:0;
  const v=spm>0?spm/60*sl:0,dist=steps*sl,secs=j?j.t:null;
  return {steps:steps,spm:spm,pace:v>0.3?1000/v:null,dist:dist,secs:secs,avg:secs&&dist>=50?secs/(dist/1000):null};
 }
@@ -642,7 +793,7 @@ function fmtDist(m){const v=UNITS==='mi'?m/1609.344:m/1000;return v<10?v.toFixed
 function renderPace(d){
  const bar=$('pacebar');if(!bar)return;
  bar.hidden=!d;if(!d)return;
- const p=paceOf(d),u=UNITS==='mi'?'mi':'km';
+ const f=demoT?null:JR.geoFit(),p=paceOf(d,f&&f.ok&&f.scaled?f.s:1),u=UNITS==='mi'?'mi':'km';
  setText('pbSteps',p.steps.toLocaleString('en-GB'));setText('pbCad',String(p.spm||0));
  setText('pbPace',fmtPace(p.pace));setText('pbPaceU','/'+u+' now');
  setText('pbDist',fmtDist(p.dist));setText('pbDistU',u);
@@ -908,6 +1059,7 @@ function setUi(){
  if(k!==uiKey){uiKey=k;
   $('bC').textContent=want?'Disconnect':'Connect';$('bC').className=want?'cap glass press':'cap primary press';
   $('bDi').innerHTML=icon(demoT?'stop':'play');setText('bDt',demoT?'Stop demo':'Demo');}
+ if(typeof gpsSync==='function')gpsSync();
  const sd=$('sdot'),col=demoT?C.accent:!stateChr?C.grey:stale?C.moving:C.good;
  sd.style.background=col;sd.style.boxShadow='0 0 0 4px '+rgba(col,.3);
  if(!stateChr||demoT)setText('ups','');
@@ -1030,6 +1182,78 @@ $('jF').onclick=()=>{V3.follow=true;setSeg('jF','jR',true);V3.paint();};
 $('jR').onclick=()=>{V3.follow=false;setSeg('jF','jR',false);V3.paint();};
 $('jT').onclick=()=>{V3.mode='time';setSeg('jT','jL',true);V3.paint();};
 $('jL').onclick=()=>{V3.mode='flat';setSeg('jT','jL',false);V3.paint();};
+
+// ---------- Phone GPS: the Journey card's GPS button ----------
+// Runs only while connected to the jacket (never in the demo). The choice is remembered; once the
+// browser has granted location it starts again by itself on the next connection. The screen is
+// kept on while it runs, because the browser stops location updates when the screen is off.
+var GPS={pref:false,watch:null,perm:'',err:'',acc:null,why:'',wake:null};
+try{GPS.pref=localStorage.getItem('rr-gps')==='1';}catch(e){}
+function gpsPref(on){GPS.pref=on;try{on?localStorage.setItem('rr-gps','1'):localStorage.removeItem('rr-gps');}catch(e){}}
+async function wakeOn(){
+ if(GPS.wake||!('wakeLock' in navigator)||document.visibilityState!=='visible')return;
+ try{GPS.wake=await navigator.wakeLock.request('screen');GPS.wake.addEventListener('release',()=>{GPS.wake=null;});}catch(e){GPS.wake=null;}
+}
+function wakeOff(){try{if(GPS.wake)GPS.wake.release();}catch(e){}GPS.wake=null;}
+function gpsStart(){
+ if(GPS.watch!==null||!navigator.geolocation)return;
+ GPS.err='';GPS.acc=null;GPS.why='';
+ GPS.watch=navigator.geolocation.watchPosition(gpsFix,gpsErr,{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+ wakeOn();
+}
+function gpsHalt(){if(GPS.watch!==null){navigator.geolocation.clearWatch(GPS.watch);GPS.watch=null;}GPS.acc=null;wakeOff();}
+function gpsFix(p){
+ GPS.err='';GPS.acc=p.coords.accuracy;
+ if(!demoT){GPS.why=JR.addFix(p.coords.latitude,p.coords.longitude,p.coords.accuracy,p.timestamp);if(GPS.why==='ok')V3.paint();}
+ gpsUi();
+}
+function gpsErr(e){
+ if(e.code===1){GPS.err='denied';GPS.perm='denied';gpsHalt();}
+ else if(e.code===2)GPS.err='na';            // 3 (timeout) just means no fix yet: keep waiting
+ gpsUi();
+}
+function gpsSync(){        // running exactly while it's wanted, connected and allowed
+ if(!GPS)return;
+ const live=!!stateChr&&!demoT;
+ if(!live){if(GPS.watch!==null)gpsHalt();}
+ else if(GPS.pref&&GPS.watch===null&&GPS.perm==='granted'&&GPS.err!=='denied')gpsStart();
+ gpsUi();
+}
+function gpsNote(f){
+ const imu='IMU dead reckoning, no GPS: path shape is accurate, heading drifts a few degrees per minute.';
+ if(demoT)return imu;
+ const fused=!!(f&&f.ok),acc=GPS.acc==null?'':'±'+Math.round(GPS.acc)+' m';
+ const done='heading drift'+(fused&&f.scaled?' and step-length scale':'')+' removed, N marks north. Shape between fixes is from the IMU.';
+ if(!navigator.geolocation||GPS.err==='na')return 'Location is unavailable on this device. '+imu;
+ if(GPS.err==='denied')return 'Location permission denied. Allow location for this site in the browser\'s site settings, then turn GPS on.';
+ if(!GPS.pref)return fused?'Corrected with phone GPS ('+f.used+' fixes) until GPS was turned off: '+done:imu;
+ if(fused)return 'Corrected with phone GPS ('+(acc||'±'+Math.round(f.acc)+' m')+', '+f.used+' fixes): '+done;
+ if(GPS.acc==null)return 'Phone GPS on, waiting for a fix. The screen stays on while GPS is on: the browser stops location updates when it turns off.';
+ if(GPS.acc>GEO.MAX_ACC)return 'Phone GPS '+acc+': too coarse to use (limit ±'+GEO.MAX_ACC+' m). Route is IMU dead reckoning only.';
+ if(GPS.why==='stale'||GPS.why==='nojourney')return 'Phone GPS '+acc+': waiting for route data from the jacket.';
+ return 'Phone GPS '+acc+': aligning. Needs about 50 m of walking in the open.';
+}
+function gpsUi(){
+ if(!GPS||!$('jG'))return;
+ const b=$('jG');
+ b.setAttribute('aria-pressed',GPS.pref&&GPS.err!=='denied'&&!demoT?'true':'false');
+ b.disabled=!!demoT||!navigator.geolocation;
+ const f=demoT?null:JR.geoFit(),fused=!!(f&&f.ok);
+ setText('jSub',fused?'IMU step and heading route, corrected with phone GPS, with rear detections plotted along it':
+  'Dead-reckoned route from IMU step and heading data, with rear detections plotted along it');
+ setText('jNote',gpsNote(f));
+}
+$('jG').onclick=()=>{
+ if(demoT)return;
+ if(GPS.pref&&GPS.err!=='denied'){gpsPref(false);gpsHalt();}
+ else{gpsPref(true);GPS.err='';if(stateChr)gpsStart();}
+ gpsUi();V3.paint();
+};
+if(navigator.permissions&&navigator.permissions.query)
+ navigator.permissions.query({name:'geolocation'}).then(st=>{GPS.perm=st.state;
+  st.onchange=()=>{GPS.perm=st.state;if(st.state==='granted'&&GPS.err==='denied')GPS.err='';gpsSync();};gpsSync();}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&GPS.watch!==null)wakeOn();});
+const pathLen=P=>{let m=0;for(let i=1;i<P.length;i++)m+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);return m;};
 renderCareCard();lazyModel();bindPace();
 let wasOut=false;
 function extrasFor(d,live){   // call with every reading
@@ -1038,12 +1262,13 @@ function extrasFor(d,live){   // call with every reading
 }
 function renderExtras(d){      // call from renderCards
  const j=d.j,J=curJ();
- const m=J.length();setText('jDist',m<1000?Math.round(m)+' m':(m/1000).toFixed(2)+' km');setText('jAl',String(J.alerts.length));
+ const m=pathLen(J.view().pts);setText('jDist',m<1000?Math.round(m)+' m':(m/1000).toFixed(2)+' km');setText('jAl',String(J.alerts.length));
  J.noData=j?'No route data. The route plots once steps are detected.':'Journey requires firmware v8.4 or later';
  $('mo').setAttribute('aria-pressed',j&&j.out?'true':'false');$('mo').disabled=!j;
  setText('moSub',!j?'Requires firmware v8.4 or later':j.out?'On: alerts are sent to this device via push notification. Turn off once the motors are reconnected.':'Alerts are sent to this device via push notification instead of the motors');
  $('hOut').hidden=!(j&&j.out);
  renderPace(d);
+ gpsUi();
  V3.paint();
 }
 
