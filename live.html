@@ -224,6 +224,7 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
 .chip svg{width:14px;height:14px}
 .jbar .chip:last-child{margin-left:auto}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2)}
+.chead .legend{margin-top:6px}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .legend i.ring{width:9px;height:9px;box-sizing:border-box;border:2px solid var(--closing);background:transparent}
 .pacebar{position:sticky;bottom:12px;z-index:5;margin-top:16px;border-radius:26px;padding:12px 8px 10px;cursor:pointer;
@@ -286,10 +287,9 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
    </section>
 
    <section id="journeyCard" class="glass card" hidden>
-    <div class="chead"><h2>Journey</h2></div>
+    <div class="chead"><h2>Journey</h2><div class="legend"><span><i style="background:#0A7AFF"></i>You</span><span><i style="background:#FF9500"></i>Moving</span><span><i style="background:#FF3B30"></i>Closing in</span><span><i class="ring"></i>Alert</span></div></div>
     <canvas id="j3" class="j3d" aria-label="Route in 3D"></canvas>
     <div class="jbar"><div class="mseg"><button id="jF" aria-pressed="true">Follow</button><button id="jR" aria-pressed="false">Full route</button></div><div class="mseg"><button id="jT" aria-pressed="true">Time</button><button id="jL" aria-pressed="false">Flat</button></div><button class="chip" id="jG" aria-pressed="false" title="Correct the route with this phone's GPS"><span id="jGi"></span>GPS</button><button class="chip" id="jNew">New journey</button></div>
-    <div class="legend"><span><i style="background:#0A7AFF"></i>You</span><span><i style="background:#FF9500"></i>Moving</span><span><i style="background:#FF3B30"></i>Closing in</span><span><i class="ring"></i>Alert</span></div>
     <div class="tiles"><div class="tile"><b id="jDist">0 m</b><small>distance</small></div><div class="tile"><b id="jAl">0</b><small>alerts</small></div></div>
     <p class="note"><span id="jNote">IMU dead reckoning, no GPS: path shape is accurate, heading drifts a few degrees per minute.</span> Drag to rotate, pinch to zoom, double-tap to reset. Time mode plots elapsed time on the vertical axis, so a target holding your pace appears as a parallel track.</p>
    </section>
