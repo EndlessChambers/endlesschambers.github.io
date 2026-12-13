@@ -50,6 +50,7 @@ svg{display:block}
 .page{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:30px 28px 56px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 4px 18px}
 h1{margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
+.wm{display:block;width:266px;max-width:100%;height:auto;margin:6px 0 7px}   /* NIKE DETECT wordmark (nike-detect.svg) */
 .actions{display:flex;gap:10px}
 
 /* glass: frosted white, a bright rim and a soft drop shadow, like the app's cards */
@@ -193,6 +194,30 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
 .bar{height:8px;border-radius:4px;background:rgba(0,0,0,.07);overflow:hidden}
 .bar span{display:block;height:100%;width:60%;min-width:8px;border-radius:4px;background:var(--accent);transition:width .3s ease}
 .strength{display:flex;flex-direction:column;gap:12px}
+/* haptic legend: Lucas's motor diagram, rebuilt to fit the card (fan: ±60° field, ±5° and ±25° zones) */
+.hap,.hfig{display:flex;flex-direction:column;gap:26px}
+.hap{padding-top:4px}
+.hfig{width:100%;max-width:340px;margin:0 auto}
+.hap p{margin:0}
+.hfan,.hbars{width:100%;height:auto}
+.hlr{display:flex;justify-content:space-between;gap:12px;margin-top:-2px;font-size:13px;line-height:17px}
+.hlr p+p{text-align:right}
+.hlr b,.hcap b{display:block;font-weight:700}
+.hlr b{text-transform:uppercase;letter-spacing:.02em}
+.hap .hcap{margin-top:18px;text-align:center;font-size:13px;line-height:17px}
+.hk,.hfn{font-size:11px;line-height:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.hbars{margin:10px 0 7px}
+.hfn{position:relative;height:14px}
+.hfn span{position:absolute;top:0;left:3.1%}
+.hfn span+span{left:52.1%}
+.hst{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.hst li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:8px;row-gap:3px;align-items:baseline}
+.hno{font-size:16px;font-weight:700}
+.hti{font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.hdots{display:flex;gap:5px;align-self:center}
+.hdots i{width:9px;height:9px;border-radius:50%;background:#c2c2c2;filter:blur(.7px)}
+.hdots i.on{background:#000}
+.hst p{grid-column:2/4;font-size:13px;line-height:17px}
 
 /* stat tiles (journey card) */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -249,7 +274,7 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
 <div class="bg" aria-hidden="true"><div class="aura a1" id="aura"></div><div class="aura a2"></div></div>
 <main class="page">
  <header class="top">
-  <h1>Nike Detect</h1>
+  <h1><img class="wm" src="nike-detect.svg" alt="Nike Detect" width="266" height="28"></h1>
   <div class="actions">
    <button id="bD" class="cap glass press"><span id="bDi"></span><span id="bDt">Demo</span></button>
    <button id="bC" class="cap primary">Connect</button>
@@ -319,7 +344,26 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
      <div class="divider"></div>
      <button class="toggle" id="mo" aria-pressed="false"><span class="tt"><b>Motors unplugged</b><small id="moSub">Alerts are sent to this device via push notification instead of the motors</small></span><span class="sw"></span></button>
     </div>
-    <div><h3>Direction</h3><p class="note">Motors: upper back, left and right. Target off-axis: near-side motor only. Target directly behind: both motors, equal output. In between: both motors, near side stronger.</p></div>
+    <div class="hap">
+     <div class="hfig">
+      <div class="hdir">
+       <svg class="hfan" viewBox="40 42 838 514" aria-hidden="true"><path d="M458.8 202.9L155.7 377.9A350 350 0 0 0 761.9 377.9Z" fill="#ccc"/><path d="M458.8 202.9L310.9 520.1A350 350 0 0 0 606.7 520.1Z" fill="#dadbdb"/><path d="M458.8 202.9L428.3 551.6A350 350 0 0 0 489.3 551.6Z" fill="#7f7f7f"/><g fill="#000"><ellipse cx="459" cy="186.5" rx="85.5" ry="36"/><circle cx="459" cy="179" r="29" fill="#fff" stroke="#000" stroke-width="4"/><path d="M457.3 61h3.4v63.5h-3.4z"/><path d="M459 44.5L469 62H449z"/></g></svg>
+       <div class="hlr"><p><b>Left only:</b> left buzzes</p><p><b>Right only:</b> right buzzes</p></div>
+       <p class="hcap"><b>Straight behind (within 5°): both&nbsp;buzz</b> In between: the nearer side buzzes harder</p>
+      </div>
+      <div>
+       <p class="hk">Pulse speed = distance</p>
+       <svg class="hbars" viewBox="40 0 838 51" aria-hidden="true"><rect x="63" width="13" height="51" fill="#000"/><rect x="103" width="13" height="51" fill="#6e6e6e"/><rect x="144" width="13" height="51" fill="#9f9f9f"/><rect x="184" width="13" height="51" fill="#c8c8c8"/><rect x="477" width="13" height="51" fill="#000"/><rect x="497" width="13" height="51" fill="#333"/><rect x="516" width="13" height="51" fill="#565656"/><rect x="536" width="13" height="51" fill="#6a6a6a"/><rect x="556" width="13" height="51" fill="#7e7e7e"/><rect x="576" width="13" height="51" fill="#8f8f8f"/><rect x="596" width="13" height="51" fill="#a1a1a1"/><rect x="615" width="13" height="51" fill="#b5b5b5"/><rect x="635" width="13" height="51" fill="#c8c8c8"/></svg>
+       <p class="hfn"><span>Far</span><span>Near</span></p>
+      </div>
+     </div>
+     <ol class="hst">
+      <li><b class="hno" aria-hidden="true">1</b><b class="hti">Activated</b><span class="hdots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span><p>Buzzes left, then right</p></li>
+      <li><b class="hno" aria-hidden="true">2</b><b class="hti">Following</b><span class="hdots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span><p>Two short buzzes every 20&nbsp;s once someone keeps pace for 8&nbsp;s, or walks up and stays</p></li>
+      <li><b class="hno" aria-hidden="true">3</b><b class="hti">Closing in</b><span class="hdots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><p>Pulses speed up as they get nearer</p></li>
+      <li><b class="hno" aria-hidden="true">4</b><b class="hti">Urgent</b><span class="hdots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><p>Solid buzz under 1.6&nbsp;m, or under 2&nbsp;s from reaching you</p></li>
+     </ol>
+    </div>
     <div class="strength">
      <div class="stepper"><span class="slabel">Strength</span>
       <button class="round" id="sD" aria-label="Weaker"></button><span class="sval" id="str">200</span><button class="round" id="sU" aria-label="Stronger"></button></div>

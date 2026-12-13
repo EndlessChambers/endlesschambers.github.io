@@ -61,6 +61,7 @@ a:focus-visible,button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(10,1
 .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-out infinite}
 @keyframes pulse{from{transform:scale(1);opacity:.55}to{transform:scale(2.6);opacity:0}}
 h1{margin:16px 2px 0;font-family:var(--round);font-size:34px;line-height:40px;font-weight:700;letter-spacing:.01em}
+.wm{display:block;width:min(100%,285px);height:auto;margin:6px 0}   /* NIKE DETECT wordmark (nike-detect.svg) */
 .lead{margin:6px 2px 0;font-size:17px;line-height:23px;color:var(--ink2)}
 
 /* the two ways in */
@@ -114,6 +115,7 @@ footer{margin-top:6px;text-align:center;font-size:12px;color:var(--ink2);opacity
 @media (min-width:700px){
  .page{padding-top:48px}
  h1{font-size:40px;line-height:46px}
+ .wm{width:342px}
 }
 @media (prefers-reduced-motion:reduce){
  *{transition:none!important}
@@ -144,7 +146,7 @@ footer{margin-top:6px;text-align:center;font-size:12px;color:var(--ink2);opacity
     <circle cx="175" cy="190" r="14" fill="#0A7AFF" fill-opacity=".16"/><circle cx="175" cy="190" r="8.5" fill="#fff"/><circle cx="175" cy="190" r="6" fill="#0A7AFF"/>
    </svg>
   </div>
-  <h1>Nike Detect</h1>
+  <h1><img class="wm" src="nike-detect.svg" alt="Nike Detect" width="285" height="30"></h1>
   <p class="lead">Modular blind-spot detection unit</p>
  </section>
 
