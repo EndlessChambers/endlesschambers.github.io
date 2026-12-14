@@ -44,10 +44,9 @@ svg{display:block}
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .card{border-radius:30px;padding:20px;display:flex;flex-direction:column;gap:14px}
 .back{font-size:15px}
-/* NIKE DETECT wordmark (../nike-detect.svg) in place of the words "Nike Detect" */
+/* NIKE DETECT wordmark (../nike-detect.svg) in the back link */
 .wm{display:inline-block;width:auto;vertical-align:baseline}
 .back .wm{height:12px;margin-left:2px}
-h1 .wm{height:25px}
 h1{margin:6px 2px 0;font-family:var(--round);font-size:34px;line-height:40px;font-weight:700}
 .lead{margin:4px 2px 0;font-size:17px;line-height:23px;color:var(--ink2)}
 .badge{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:rgba(255,149,0,.16);color:#B25E00;font-size:13px;font-weight:600;vertical-align:6px}
@@ -79,12 +78,12 @@ tr+tr th,tr+tr td{border-top:1px solid var(--hair)}
 h3{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
 .note{margin:0;font-size:13px;line-height:18px;color:var(--ink2)}
 .pill{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:18px;background:rgba(10,122,255,.12);color:var(--accent);font-size:15px;font-weight:600}
-@media (min-width:700px){.page{padding-top:40px}h1{font-size:40px;line-height:46px}h1 .wm{height:29px}}
+@media (min-width:700px){.page{padding-top:40px}h1{font-size:40px;line-height:46px}}
 </style></head><body>
 <div class="bg" aria-hidden="true"><div class="aura a1"></div><div class="aura a2"></div></div>
 <main class="page">
  <a class="back" href="../">‹ <img class="wm" src="../nike-detect.svg" alt="Nike Detect" width="114" height="12"></a>
- <header><h1 id="name"><img class="wm" src="../nike-detect.svg" alt="Nike Detect" width="237" height="25"> Jacket</h1><p class="lead">Care label and product passport <span class="badge" id="status">Prototype</span></p></header>
+ <header><h1 id="name">Nike Detect Jacket</h1><p class="lead">Care label and product passport <span class="badge" id="status">Prototype</span></p></header>
 
  <div class="media">
   <section class="glass card"><div><h2>3D model</h2><p class="sub">Drag to rotate. Pinch or scroll to zoom.</p></div>
@@ -141,10 +140,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rows=list=>list.filter(r=>r[1]!==null&&r[1]!==undefined&&r[1]!=='').map(r=>'<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join('');
 const P=PASSPORT;
-// product name: the wordmark already in the h1 stands in for "Nike Detect"
-{const n=P.identification.product,w='Nike Detect',h=$('name'),im=h.querySelector('.wm');
- if(im&&n.indexOf(w)===0){h.textContent='';h.append(im,n.slice(w.length));}else h.textContent=n;}
-$('status').textContent=P.passport.status;
+$('name').textContent=P.identification.product;$('status').textContent=P.passport.status;
 // care
 $('before').innerHTML=careIcon('unitOut','')+'<div><b>Before washing</b><ol>'+P.care.beforeWashing.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div>';
 $('symbols').innerHTML=P.care.symbols.map(s=>'<div class="crow">'+careIcon(s.id)+'<div><b>'+esc(s.title)+'</b><small>'+esc(s.text)+'</small></div></div>').join('');
