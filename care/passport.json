@@ -1,14 +1,14 @@
 {
   "passport": {
     "status": "Prototype",
-    "version": "0.2",
-    "updated": "2026-12-05",
+    "version": "0.3",
+    "updated": "2026-12-24",
     "url": "https://nike.lucasfmiller.com/care/",
-    "dataCarrier": "NFC tag in a YKK TouchLink zipper pull (opens nike.lucasfmiller.com)",
-    "basis": "Structured to follow the EU digital product passport framework under the Ecodesign for Sustainable Products Regulation (ESPR, Regulation (EU) 2024/1781). The ESPR delegated act for textiles is planned for adoption in Q4 2027."
+    "dataCarrier": "NFC tag in a YKK TouchLink zipper pull",
+    "basis": "Based on the EU digital product passport framework (ESPR, Regulation (EU) 2024/1781). Textile rules expected Q4 2027."
   },
   "identification": {
-    "product": "Nike Detect Jacket",
+    "product": "Nike Detect Hoodie",
     "model": "Prototype V3",
     "modelId": null,
     "batch": null,
@@ -73,30 +73,30 @@
       }
     ],
     "beforeWashing": [
-      "Unplug both motors from the radar unit",
-      "Remove the radar unit and both motors from the holding case on the back (velcro mount)"
+      "Unplug both motors",
+      "Remove the radar unit and motors from the back"
     ],
     "afterWashing": [
-      "Dry the jacket completely before refitting the radar unit and motors"
+      "Dry completely before refitting the electronics"
     ],
     "notes": []
   },
   "electronics": {
     "removable": [
       {
-        "part": "Radar unit (central hub)",
-        "where": "Centre back, holding case, velcro mount",
-        "contains": "24 GHz FMCW radar (HLK-LD2450), ESP32-C3 microcontroller, 6-axis IMU (MPU-6050)",
-        "power": "5 V via USB-C"
+        "part": "Radar unit",
+        "where": "Centre back holding case, velcro",
+        "contains": "24 GHz FMCW radar (HLK-LD2450), ESP32-C3, 6-axis IMU (MPU-6050)",
+        "power": "5 V USB-C"
       },
       {
         "part": "Motors (2)",
-        "where": "Upper back, left and right, velcro mount",
-        "contains": "Sealed coin vibration motor pucks. Leads connect to the radar unit (L and R) through JST connectors"
+        "where": "Upper back, left and right, velcro",
+        "contains": "Sealed coin vibration motor pucks, JST connectors"
       }
     ],
     "stayIn": [],
-    "radio": "Bluetooth Low Energy and Wi-Fi, 2.4 GHz (ESP32-C3). Radar, 24 GHz ISM band"
+    "radio": "Bluetooth Low Energy and Wi-Fi (2.4 GHz), radar (24 GHz)"
   },
   "durability": {
     "robustnessScore": null
@@ -106,11 +106,11 @@
   "organicContent": null,
   "environmentalFootprint": null,
   "repair": [
-    "Each motor connects to the radar unit (L and R) through a JST connector and can be replaced individually"
+    "Replace motor pucks individually and reconnect via JST port"
   ],
   "endOfLife": [
-    "Radar unit and motors: electrical waste (WEEE) collection, not textile recycling",
-    "Jacket: textile collection after the radar unit, motors and leads are removed"
+    "Radar unit and motors: electrical waste (WEEE) collection",
+    "Hoodie: textile collection after the electronics are removed"
   ],
   "documents": [],
   "media": {

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nike Detect Jacket: care label and product passport</title>
+<title>Nike Detect Hoodie: care label and product passport</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="Care label and digital product passport for the Nike Detect Jacket, prototype V3.">
+<meta name="description" content="Care label and digital product passport for the Nike Detect Hoodie, prototype V3.">
 <meta name="theme-color" content="#ffffff">
 <!--
-  Care label and digital product passport for the Nike Detect Jacket. The tables on this page are
+  Care label and digital product passport for the Nike Detect Hoodie. The tables on this page are
   rendered from the PASSPORT object below, which is the same data as passport.json next to it.
   To change a care line, a material or an electronics entry: edit passport.json, then the copy
   in this page (the line that starts with const PASSPORT=).
@@ -44,9 +44,6 @@ svg{display:block}
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .card{border-radius:30px;padding:20px;display:flex;flex-direction:column;gap:14px}
 .back{font-size:15px}
-/* NIKE DETECT wordmark (../nike-detect.svg) in the back link */
-.wm{display:inline-block;width:auto;vertical-align:baseline}
-.back .wm{height:12px;margin-left:2px}
 h1{margin:6px 2px 0;font-family:var(--round);font-size:34px;line-height:40px;font-weight:700}
 .lead{margin:4px 2px 0;font-size:17px;line-height:23px;color:var(--ink2)}
 .badge{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:rgba(255,149,0,.16);color:#B25E00;font-size:13px;font-weight:600;vertical-align:6px}
@@ -73,23 +70,22 @@ ol,ul{margin:0;padding-left:20px;font-size:15px;line-height:21px}
 li+li{margin-top:4px}
 table{width:100%;border-collapse:collapse;font-size:15px;line-height:20px}
 th{text-align:left;font-weight:500;color:var(--ink2);width:42%;padding:9px 12px 9px 0;vertical-align:top}
-td{padding:9px 0;font-weight:500}
+td{padding:9px 0;font-weight:500;vertical-align:top}
 tr+tr th,tr+tr td{border-top:1px solid var(--hair)}
 h3{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
 .note{margin:0;font-size:13px;line-height:18px;color:var(--ink2)}
-.pill{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:18px;background:rgba(10,122,255,.12);color:var(--accent);font-size:15px;font-weight:600}
 @media (min-width:700px){.page{padding-top:40px}h1{font-size:40px;line-height:46px}}
 </style></head><body>
 <div class="bg" aria-hidden="true"><div class="aura a1"></div><div class="aura a2"></div></div>
 <main class="page">
- <a class="back" href="../">‹ <img class="wm" src="../nike-detect.svg" alt="Nike Detect" width="114" height="12"></a>
- <header><h1 id="name">Nike Detect Jacket</h1><p class="lead">Care label and product passport <span class="badge" id="status">Prototype</span></p></header>
+ <a class="back" href="../">‹ Nike Detect</a>
+ <header><h1 id="name">Nike Detect Hoodie</h1><p class="lead">Care label and product passport <span class="badge" id="status">Prototype</span></p></header>
 
  <div class="media">
   <section class="glass card"><div><h2>3D model</h2><p class="sub">Drag to rotate. Pinch or scroll to zoom.</p></div>
    <div class="slot" id="model">
-    <model-viewer id="mv" src="models/jacket.glb" alt="3D model of the Nike Detect Jacket" camera-controls camera-orbit="0deg 85deg auto" exposure="0.8" shadow-intensity="1" auto-rotate auto-rotate-delay="3000" rotation-per-second="18deg" interaction-prompt="none" touch-action="pan-y">
-     <img slot="poster" src="models/jacket_poster.webp" alt="Nike Detect Jacket, front view" width="1200" height="1200">
+    <model-viewer id="mv" src="models/jacket.glb" alt="3D model of the Nike Detect Hoodie" camera-controls camera-orbit="0deg 85deg auto" exposure="0.8" shadow-intensity="1" auto-rotate auto-rotate-delay="3000" rotation-per-second="18deg" interaction-prompt="none" touch-action="pan-y">
+     <img slot="poster" src="models/jacket_poster.webp" alt="Nike Detect Hoodie, front view" width="1200" height="1200">
     </model-viewer>
    </div>
   </section>
@@ -98,7 +94,7 @@ h3{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--ink2);text-transfor
   </section>
  </div>
 
- <section class="glass card"><div><h2>Care</h2><p class="sub">Remove the radar unit and motors before washing</p></div>
+ <section class="glass card"><div><h2>Care</h2></div>
   <div class="warn" id="before"></div>
   <div class="care" id="symbols"></div>
   <ul id="after"></ul>
@@ -108,7 +104,7 @@ h3{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--ink2);text-transfor
   <table id="materials"></table>
  </section>
 
- <section class="glass card"><div><h2>Electronics</h2><p class="sub">Removable modules and radio</p></div>
+ <section class="glass card"><div><h2>Electronics</h2></div>
   <table id="electronics"></table>
   <h3>Repair</h3><ul id="repair"></ul>
   <h3>End of life</h3><ul id="eol"></ul>
@@ -116,12 +112,11 @@ h3{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--ink2);text-transfor
 
  <section class="glass card"><div><h2>Product passport</h2></div>
   <table id="passport"></table>
-  <div><a class="pill" href="passport.json" download>Download passport.json</a></div>
   <p class="note" id="law"></p>
  </section>
 </main>
 <script>
-const PASSPORT={"passport":{"status":"Prototype","version":"0.2","updated":"2026-12-05","url":"https://nike.lucasfmiller.com/care/","dataCarrier":"NFC tag in a YKK TouchLink zipper pull (opens nike.lucasfmiller.com)","basis":"Structured to follow the EU digital product passport framework under the Ecodesign for Sustainable Products Regulation (ESPR, Regulation (EU) 2024/1781). The ESPR delegated act for textiles is planned for adoption in Q4 2027."},"identification":{"product":"Nike Detect Jacket","model":"Prototype V3","modelId":null,"batch":null,"serial":null,"gtin":null},"producer":{"designer":"Lucas Miller","manufacturer":null,"address":null,"facility":null,"countryOfManufacture":null},"composition":[{"part":"Body","construction":"Fleece","textile":true,"fibres":[{"fibre":"Cotton","percent":100}],"finish":"Glass bead and vinyl laminate"},{"part":"Pockets","construction":"Vinyl laminate","textile":false,"fibres":[]}],"care":{"symbols":[{"id":"wash30","process":"Washing","title":"Machine wash cold","text":"30 °C max, normal cycle"},{"id":"tumbleLow","process":"Tumble drying","title":"Tumble dry low","text":"Low heat, 60 °C max"}],"toConfirm":[{"process":"Bleaching","suggested":"noBleach"},{"process":"Ironing","suggested":"ironLow","note":"Do not iron laminated areas"},{"process":"Professional cleaning","suggested":"noDryClean"}],"beforeWashing":["Unplug both motors from the radar unit","Remove the radar unit and both motors from the holding case on the back (velcro mount)"],"afterWashing":["Dry the jacket completely before refitting the radar unit and motors"],"notes":[]},"electronics":{"removable":[{"part":"Radar unit (central hub)","where":"Centre back, holding case, velcro mount","contains":"24 GHz FMCW radar (HLK-LD2450), ESP32-C3 microcontroller, 6-axis IMU (MPU-6050)","power":"5 V via USB-C"},{"part":"Motors (2)","where":"Upper back, left and right, velcro mount","contains":"Sealed coin vibration motor pucks. Leads connect to the radar unit (L and R) through JST connectors"}],"stayIn":[],"radio":"Bluetooth Low Energy and Wi-Fi, 2.4 GHz (ESP32-C3). Radar, 24 GHz ISM band"},"durability":{"robustnessScore":null},"substancesOfConcern":null,"recycledContent":null,"organicContent":null,"environmentalFootprint":null,"repair":["Each motor connects to the radar unit (L and R) through a JST connector and can be replaced individually"],"endOfLife":["Radar unit and motors: electrical waste (WEEE) collection, not textile recycling","Jacket: textile collection after the radar unit, motors and leads are removed"],"documents":[],"media":{"model3d":{"glb":"models/jacket.glb","poster":"models/jacket_poster.webp"},"fabricationPhoto":"images/fabrication.jpg"}};
+const PASSPORT={"passport":{"status":"Prototype","version":"0.3","updated":"2026-12-24","url":"https://nike.lucasfmiller.com/care/","dataCarrier":"NFC tag in a YKK TouchLink zipper pull","basis":"Based on the EU digital product passport framework (ESPR, Regulation (EU) 2024/1781). Textile rules expected Q4 2027."},"identification":{"product":"Nike Detect Hoodie","model":"Prototype V3","modelId":null,"batch":null,"serial":null,"gtin":null},"producer":{"designer":"Lucas Miller","manufacturer":null,"address":null,"facility":null,"countryOfManufacture":null},"composition":[{"part":"Body","construction":"Fleece","textile":true,"fibres":[{"fibre":"Cotton","percent":100}],"finish":"Glass bead and vinyl laminate"},{"part":"Pockets","construction":"Vinyl laminate","textile":false,"fibres":[]}],"care":{"symbols":[{"id":"wash30","process":"Washing","title":"Machine wash cold","text":"30 °C max, normal cycle"},{"id":"tumbleLow","process":"Tumble drying","title":"Tumble dry low","text":"Low heat, 60 °C max"}],"toConfirm":[{"process":"Bleaching","suggested":"noBleach"},{"process":"Ironing","suggested":"ironLow","note":"Do not iron laminated areas"},{"process":"Professional cleaning","suggested":"noDryClean"}],"beforeWashing":["Unplug both motors","Remove the radar unit and motors from the back"],"afterWashing":["Dry completely before refitting the electronics"],"notes":[]},"electronics":{"removable":[{"part":"Radar unit","where":"Centre back holding case, velcro","contains":"24 GHz FMCW radar (HLK-LD2450), ESP32-C3, 6-axis IMU (MPU-6050)","power":"5 V USB-C"},{"part":"Motors (2)","where":"Upper back, left and right, velcro","contains":"Sealed coin vibration motor pucks, JST connectors"}],"stayIn":[],"radio":"Bluetooth Low Energy and Wi-Fi (2.4 GHz), radar (24 GHz)"},"durability":{"robustnessScore":null},"substancesOfConcern":null,"recycledContent":null,"organicContent":null,"environmentalFootprint":null,"repair":["Replace motor pucks individually and reconnect via JST port"],"endOfLife":["Radar unit and motors: electrical waste (WEEE) collection","Hoodie: textile collection after the electronics are removed"],"documents":[],"media":{"model3d":{"glb":"models/jacket.glb","poster":"models/jacket_poster.webp"},"fabricationPhoto":"images/fabrication.jpg"}};
 // ---------- Care symbols (drawn like ISO 3758) and the radar-unit pictogram ----------
 const CARE_SVG={
  wash30:'<path d="M5 15c3-3.6 6-3.6 9.5 0s6.3 3.6 9.5 0 6.3-3.6 9.5 0 6-3.6 9 0"/><path d="M5.6 18.5L9.6 41h28.8l4-22.5"/><text x="24" y="35" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,Helvetica,Arial,sans-serif">30</text>',
@@ -137,7 +132,7 @@ const careIcon=(id,cls)=>'<svg class="'+(cls||'csym')+'" viewBox="0 0 48 48" fil
 function compositionLine(c){return c.map(p=>(p.textile&&p.fibres.length?p.part+': '+p.fibres.map(f=>f.percent+'% '+f.fibre.toLowerCase()).join(', ')+' '+p.construction.toLowerCase():p.part+': '+p.construction.toLowerCase())+(p.finish?' with '+p.finish.toLowerCase():'')).join(' · ');}
 
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/(\d) (?=(GHz|V|°C)\b)/g,'$1&nbsp;');   // keeps a number and its unit on one line
 const rows=list=>list.filter(r=>r[1]!==null&&r[1]!==undefined&&r[1]!=='').map(r=>'<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join('');
 const P=PASSPORT;
 $('name').textContent=P.identification.product;$('status').textContent=P.passport.status;
@@ -158,7 +153,7 @@ $('eol').innerHTML=P.endOfLife.map(s=>'<li>'+esc(s)+'</li>').join('');
 const I=P.identification,Pr=P.producer;
 $('passport').innerHTML=rows([['Product',I.product],['Model',I.model],['Model ID',I.modelId],['Batch',I.batch],['Serial',I.serial],['GTIN',I.gtin],
  ['Designer',Pr.designer],['Manufacturer',Pr.manufacturer],['Address',Pr.address],['Made in',Pr.countryOfManufacture],
- ['Fibre composition',compositionLine(P.composition)],['Care',P.care.symbols.map(s=>s.title).join(', ')],
+ ['Fibre composition',compositionLine(P.composition)],['Care',P.care.symbols.map((s,i)=>i?s.title.toLowerCase():s.title).join(', ')],
  ['Durability score',P.durability.robustnessScore],['Recycled content',P.recycledContent],['Substances of concern',P.substancesOfConcern],
  ['Data carrier',P.passport.dataCarrier]]);
 $('law').textContent=P.passport.basis;
