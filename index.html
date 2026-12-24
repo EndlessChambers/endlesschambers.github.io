@@ -7,10 +7,10 @@
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#ffffff">
 <!--
-  Nike Detect landing page: the page the jacket's NFC tag (YKK TouchLink zipper pull) opens.
+  Nike Detect landing page: the page the hoodie's NFC tag (YKK TouchLink zipper pull) opens.
   If the iOS app (Xcode project RearRadar) is installed and linked to this site (see
   .well-known/apple-app-site-association) the iPhone opens the app instead and never shows this
-  page. Otherwise: the iOS app, or the browser (Bluetooth in Chrome, or the jacket's own Wi-Fi
+  page. Otherwise: the iOS app, or the browser (Bluetooth in Chrome, or the hoodie's own Wi-Fi
   page on an iPhone, where no browser can use Bluetooth).
 -->
 <script>
@@ -61,7 +61,6 @@ a:focus-visible,button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(10,1
 .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-out infinite}
 @keyframes pulse{from{transform:scale(1);opacity:.55}to{transform:scale(2.6);opacity:0}}
 h1{margin:16px 2px 0;font-family:var(--round);font-size:34px;line-height:40px;font-weight:700;letter-spacing:.01em}
-.wm{display:block;width:min(100%,285px);height:auto;margin:6px 0}   /* NIKE DETECT wordmark (nike-detect.svg) */
 .lead{margin:6px 2px 0;font-size:17px;line-height:23px;color:var(--ink2)}
 
 /* the two ways in */
@@ -86,7 +85,7 @@ h1{margin:16px 2px 0;font-family:var(--round);font-size:34px;line-height:40px;fo
 .links a{color:var(--accent);font-weight:600;text-decoration:none;padding:6px 2px;white-space:nowrap}
 .links a[hidden]{display:none}
 
-/* how to use the jacket's own Wi-Fi */
+/* how to use the hoodie's own Wi-Fi */
 .card{border-radius:30px;padding:20px;display:flex;flex-direction:column;gap:16px;scroll-margin-top:16px}
 .card h2{margin:0;font-family:var(--round);font-size:20px;line-height:25px;font-weight:700}
 .sub{margin:4px 0 0;font-size:15px;line-height:20px;color:var(--ink2)}
@@ -115,7 +114,6 @@ footer{margin-top:6px;text-align:center;font-size:12px;color:var(--ink2);opacity
 @media (min-width:700px){
  .page{padding-top:48px}
  h1{font-size:40px;line-height:46px}
- .wm{width:342px}
 }
 @media (prefers-reduced-motion:reduce){
  *{transition:none!important}
@@ -146,7 +144,7 @@ footer{margin-top:6px;text-align:center;font-size:12px;color:var(--ink2);opacity
     <circle cx="175" cy="190" r="14" fill="#0A7AFF" fill-opacity=".16"/><circle cx="175" cy="190" r="8.5" fill="#fff"/><circle cx="175" cy="190" r="6" fill="#0A7AFF"/>
    </svg>
   </div>
-  <h1><img class="wm" src="nike-detect.svg" alt="Nike Detect" width="285" height="30"></h1>
+  <h1>Nike Detect</h1>
   <p class="lead">Modular blind-spot detection unit</p>
  </section>
 
@@ -162,12 +160,12 @@ footer{margin-top:6px;text-align:center;font-size:12px;color:var(--ink2);opacity
    <svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.5L8.5 6 4 10.5"/></svg>
   </a>
  </div>
- <p class="links" id="links"><a id="open" href="rearradar://open" hidden>Open the iOS app</a><a id="demo" href="live.html#demo">Demo</a><a href="care/">Care and passport</a><a href="glasses/">Glasses view</a></p>
+ <p class="links" id="links"><a id="open" href="rearradar://open" hidden>Open the iOS app</a><a id="demo" href="live.html#demo">Demo</a><a id="wifiLink" href="#wifi">Wi-Fi mode</a></p>
 
  <section id="wifi" class="glass card" hidden>
-  <div><h2>Live view over the jacket's Wi-Fi</h2><p class="sub" id="wifiWhy"></p></div>
+  <div><h2>Live view over the hoodie's Wi-Fi</h2><p class="sub" id="wifiWhy"></p></div>
   <ol class="steps">
-   <li><span class="num">1</span><div class="sbody"><b>Join the jacket's Wi-Fi access point</b><p id="where"></p>
+   <li><span class="num">1</span><div class="sbody"><b>Join the hoodie's Wi-Fi access point</b><p id="where"></p>
     <div class="cred"><div class="cv"><div><small>Network</small><code>LD2450-Radar</code></div><div><small>Password</small><code id="pw">radar1234</code></div></div><button class="mini" id="copy">Copy</button></div></div></li>
    <li><span class="num">2</span><div class="sbody"><b>Return to this page and open the live view</b>
     <a class="cta" id="go" href="http://192.168.4.1/">Open 192.168.4.1</a></div></li>
@@ -206,9 +204,9 @@ function setup(){
   $('appSub').textContent=IOS?'TestFlight beta':'iPhone only. TestFlight beta';}
  else{app.href='mailto:'+DEV_EMAIL+'?subject='+encodeURIComponent('Nike Detect iOS app');
   $('appSub').textContent='Request from developer - '+DEV_EMAIL;}
- // Continue in browser: Bluetooth where the browser has it, the jacket's own Wi-Fi page everywhere else
+ // Continue in browser: Bluetooth where the browser has it, the hoodie's own Wi-Fi page everywhere else
  if(BT){web.href='live.html';$('webSub').textContent='Live view over Bluetooth Low Energy';}
- else{web.href='#wifi';web.onclick=e=>{e.preventDefault();showWifi();};$('webSub').textContent='Live view over the jacket\'s Wi-Fi access point';}
+ else{web.href='#wifi';web.onclick=e=>{e.preventDefault();showWifi();};$('webSub').textContent='Live view over the hoodie\'s Wi-Fi access point';}
  // The likely pick goes first and gets the blue: the app on an iPhone (once it's out), the browser elsewhere
  const appFirst=IOS&&haveApp;
  (appFirst?app:web).classList.add('primary');
@@ -216,18 +214,14 @@ function setup(){
  // On an iPhone: open the app if it's already on there (the NFC tag does this by itself once the
  // app is linked to this website, but this always works)
  if(IOS)$('open').hidden=false;
- $('wifiWhy').textContent=IOS?'iOS browsers do not support Web Bluetooth. The jacket runs its own Wi-Fi access point for the live view.':
-  BT?'Fallback when Bluetooth is unavailable. The jacket runs its own Wi-Fi access point.':
-  'This browser does not support Web Bluetooth. The jacket runs its own Wi-Fi access point for the live view.';
+ $('wifiWhy').textContent=IOS?'iOS browsers do not support Web Bluetooth. The hoodie runs its own Wi-Fi access point for the live view.':
+  BT?'Fallback when Bluetooth is unavailable. The hoodie runs its own Wi-Fi access point.':
+  'This browser does not support Web Bluetooth. The hoodie runs its own Wi-Fi access point for the live view.';
  $('where').textContent=IOS?'Settings > Wi-Fi':
   ANDROID?'Settings > Wi-Fi':
   MAC?'Wi-Fi menu in the menu bar':'Wi-Fi settings';
  $('chrome').hidden=BT||IOS;
- if(BT){   // Bluetooth is the main way here, the Wi-Fi card is the backup
-  const a=document.createElement('a');a.href='#wifi';a.textContent='Wi-Fi mode';
-  a.onclick=e=>{e.preventDefault();showWifi();};
-  $('links').append(a);
- }
+ $('wifiLink').onclick=e=>{e.preventDefault();showWifi();};
  if(location.hash=='#wifi')showWifi();
 }
 $('copy').onclick=async()=>{

@@ -4,13 +4,13 @@
 <link rel="icon" href="data:,">
 <script>if(!navigator.bluetooth)document.documentElement.classList.add('nobt')</script>
 <!--
-  Nike Detect live view over Bluetooth. Jacket firmware v8.4 or later; hardware: radar unit at
+  Nike Detect live view over Bluetooth. Hoodie firmware v8.4 or later; hardware: radar unit at
   centre back, two vibration motors on the upper back (left and right), all removable.
   Open it in Google Chrome or Edge on a Mac, PC or Android phone and click Connect. Safari and
   every iPhone browser can't use Bluetooth from a web page, so on the iPhone use the iOS app
-  (Xcode project RearRadar), or join the jacket's Wi-Fi and open 192.168.4.1. Put #demo on the
+  (Xcode project RearRadar), or join the hoodie's Wi-Fi and open 192.168.4.1. Put #demo on the
   end of the address to start the demo straight away. The demo plays 40 s recorded from the
-  firmware's own tracking code, no jacket needed. Same look as the iPhone app.
+  firmware's own tracking code, no hoodie needed. Same look as the iPhone app.
   Since v8.3: the steps bar at the bottom, the 3D journey, Motors unplugged (this page alerts
   with a notification, a sound and the tab title instead), the care card, and every reading is
   passed to the glasses view (glasses/) open in another tab of the same Chrome.
@@ -50,7 +50,6 @@ svg{display:block}
 .page{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:30px 28px 56px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:4px 4px 18px}
 h1{margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em}
-.wm{display:block;width:266px;max-width:100%;height:auto;margin:6px 0 7px}   /* NIKE DETECT wordmark (nike-detect.svg) */
 .actions{display:flex;gap:10px}
 
 /* glass: frosted white, a bright rim and a soft drop shadow, like the app's cards */
@@ -133,7 +132,7 @@ h1{margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em
 h3{margin:0 0 6px;font-size:15px;font-weight:600}
 .note{margin:0;font-size:12px;line-height:16px;color:var(--ink2)}
 
-/* waiting for the jacket */
+/* waiting for the hoodie */
 .waiting{align-items:center;text-align:center;padding:24px;gap:18px}
 .wicon{width:76px;height:76px;border-radius:50%;background:rgba(10,122,255,.12);color:var(--accent);display:grid;place-items:center}
 .wicon svg{width:30px;height:30px}
@@ -148,7 +147,7 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
  transition:transform .12s ease,opacity .12s ease}
 .cta svg{width:14px;height:14px}
 
-/* segmented control: shows what the jacket reports, never ahead of it */
+/* segmented control: shows what the hoodie reports, never ahead of it */
 .seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:999px;background:var(--fill)}
 .seg button{position:relative;z-index:1;padding:11px 0;border-radius:999px;font-family:var(--round);font-size:15px;font-weight:600;color:var(--ink2);transition:color .2s}
 .seg button[aria-pressed="true"]{color:var(--ink)}
@@ -194,30 +193,13 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
 .bar{height:8px;border-radius:4px;background:rgba(0,0,0,.07);overflow:hidden}
 .bar span{display:block;height:100%;width:60%;min-width:8px;border-radius:4px;background:var(--accent);transition:width .3s ease}
 .strength{display:flex;flex-direction:column;gap:12px}
-/* haptic legend: Lucas's motor diagram, rebuilt to fit the card (fan: ±60° field, ±5° and ±25° zones) */
-.hap,.hfig{display:flex;flex-direction:column;gap:26px}
-.hap{padding-top:4px}
-.hfig{width:100%;max-width:340px;margin:0 auto}
-.hap p{margin:0}
-.hfan,.hbars{width:100%;height:auto}
-.hlr{display:flex;justify-content:space-between;gap:12px;margin-top:-2px;font-size:13px;line-height:17px}
-.hlr p+p{text-align:right}
-.hlr b,.hcap b{display:block;font-weight:700}
-.hlr b{text-transform:uppercase;letter-spacing:.02em}
-.hap .hcap{margin-top:18px;text-align:center;font-size:13px;line-height:17px}
-.hk,.hfn{font-size:11px;line-height:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
-.hbars{margin:10px 0 7px}
-.hfn{position:relative;height:14px}
-.hfn span{position:absolute;top:0;left:3.1%}
-.hfn span+span{left:52.1%}
-.hst{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
-.hst li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:8px;row-gap:3px;align-items:baseline}
-.hno{font-size:16px;font-weight:700}
-.hti{font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.hdots{display:flex;gap:5px;align-self:center}
-.hdots i{width:9px;height:9px;border-radius:50%;background:#c2c2c2;filter:blur(.7px)}
-.hdots i.on{background:#000}
-.hst p{grid-column:2/4;font-size:13px;line-height:17px}
+/* haptics key: the three alerts and what each one feels like */
+.hkey h3{margin:0 0 2px}
+.hkey dl{margin:10px 0 0;padding:3px 14px;border-radius:16px;background:var(--fill2);font-size:15px;line-height:20px}
+.hkey dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0}
+.hkey dl div+div{border-top:1px solid var(--hair)}
+.hkey dt{font-weight:600}
+.hkey dd{margin:0;color:var(--ink2);text-align:right}
 
 /* stat tiles (journey card) */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -274,7 +256,7 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
 <div class="bg" aria-hidden="true"><div class="aura a1" id="aura"></div><div class="aura a2"></div></div>
 <main class="page">
  <header class="top">
-  <h1><img class="wm" src="nike-detect.svg" alt="Nike Detect" width="266" height="28"></h1>
+  <h1>Nike Detect</h1>
   <div class="actions">
    <button id="bD" class="cap glass press"><span id="bDi"></span><span id="bDt">Demo</span></button>
    <button id="bC" class="cap primary">Connect</button>
@@ -299,7 +281,7 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
 
    <section id="waiting" class="glass card waiting">
     <div class="wicon" id="wIcon"></div>
-    <div><h2 id="wTitle">Power on the jacket</h2><p id="help"></p></div>
+    <div><h2 id="wTitle">Power on the hoodie</h2><p id="help"></p></div>
     <canvas id="c0" class="radar"></canvas>
     <p class="small">Demo: 40 s of recorded radar data. No hardware required.</p>
     <button id="bD2" class="cta"><span id="bD2i"></span>Run demo</button>
@@ -317,12 +299,6 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
     <div class="jbar"><div class="mseg"><button id="jF" aria-pressed="true">Follow</button><button id="jR" aria-pressed="false">Full route</button></div><div class="mseg"><button id="jT" aria-pressed="true">Time</button><button id="jL" aria-pressed="false">Flat</button></div><button class="chip" id="jG" aria-pressed="false" title="Correct the route with this phone's GPS"><span id="jGi"></span>GPS</button><button class="chip" id="jNew">New journey</button></div>
     <div class="tiles"><div class="tile"><b id="jDist">0 m</b><small>distance</small></div><div class="tile"><b id="jAl">0</b><small>alerts</small></div></div>
     <p class="note"><span id="jNote">IMU dead reckoning, no GPS: path shape is accurate, heading drifts a few degrees per minute.</span> Drag to rotate, pinch to zoom, double-tap to reset. Time mode plots elapsed time on the vertical axis, so a target holding your pace appears as a parallel track.</p>
-   </section>
-
-   <section id="glassCard" class="glass card" hidden>
-    <div class="chead"><h2>Glasses</h2><p>Meta Ray-Ban Display view</p></div>
-    <p class="note">Open the glasses view in another Chrome tab and turn on the Meta Ray-Ban Display Simulator extension.</p>
-    <div class="links2"><a class="chip blue" href="glasses/" target="_blank" rel="noopener">Open the glasses view</a></div>
    </section>
   </div>
 
@@ -350,25 +326,14 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
      <div class="divider"></div>
      <button class="toggle" id="mo" aria-pressed="false"><span class="tt"><b>Motors unplugged</b><small id="moSub">Alerts are sent to this device via push notification instead of the motors</small></span><span class="sw"></span></button>
     </div>
-    <div class="hap">
-     <div class="hfig">
-      <div class="hdir">
-       <svg class="hfan" viewBox="40 42 838 514" aria-hidden="true"><path d="M458.8 202.9L155.7 377.9A350 350 0 0 0 761.9 377.9Z" fill="#ccc"/><path d="M458.8 202.9L310.9 520.1A350 350 0 0 0 606.7 520.1Z" fill="#dadbdb"/><path d="M458.8 202.9L428.3 551.6A350 350 0 0 0 489.3 551.6Z" fill="#7f7f7f"/><g fill="#000"><ellipse cx="459" cy="186.5" rx="85.5" ry="36"/><circle cx="459" cy="179" r="29" fill="#fff" stroke="#000" stroke-width="4"/><path d="M457.3 61h3.4v63.5h-3.4z"/><path d="M459 44.5L469 62H449z"/></g></svg>
-       <div class="hlr"><p><b>Left only:</b> left buzzes</p><p><b>Right only:</b> right buzzes</p></div>
-       <p class="hcap"><b>Straight behind (within 5°): both&nbsp;buzz</b> In between: the nearer side buzzes harder</p>
-      </div>
-      <div>
-       <p class="hk">Pulse speed = distance</p>
-       <svg class="hbars" viewBox="40 0 838 51" aria-hidden="true"><rect x="63" width="13" height="51" fill="#000"/><rect x="103" width="13" height="51" fill="#6e6e6e"/><rect x="144" width="13" height="51" fill="#9f9f9f"/><rect x="184" width="13" height="51" fill="#c8c8c8"/><rect x="477" width="13" height="51" fill="#000"/><rect x="497" width="13" height="51" fill="#333"/><rect x="516" width="13" height="51" fill="#565656"/><rect x="536" width="13" height="51" fill="#6a6a6a"/><rect x="556" width="13" height="51" fill="#7e7e7e"/><rect x="576" width="13" height="51" fill="#8f8f8f"/><rect x="596" width="13" height="51" fill="#a1a1a1"/><rect x="615" width="13" height="51" fill="#b5b5b5"/><rect x="635" width="13" height="51" fill="#c8c8c8"/></svg>
-       <p class="hfn"><span>Far</span><span>Near</span></p>
-      </div>
-     </div>
-     <ol class="hst">
-      <li><b class="hno" aria-hidden="true">1</b><b class="hti">Activated</b><span class="hdots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span><p>Buzzes left, then right</p></li>
-      <li><b class="hno" aria-hidden="true">2</b><b class="hti">Following</b><span class="hdots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i></span><p>Two short buzzes every 20&nbsp;s once someone keeps pace for 8&nbsp;s, or walks up and stays</p></li>
-      <li><b class="hno" aria-hidden="true">3</b><b class="hti">Closing in</b><span class="hdots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><p>Pulses speed up as they get nearer</p></li>
-      <li><b class="hno" aria-hidden="true">4</b><b class="hti">Urgent</b><span class="hdots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><p>Solid buzz under 1.6&nbsp;m, or under 2&nbsp;s from reaching you</p></li>
-     </ol>
+    <div class="hkey">
+     <h3>Haptics</h3>
+     <p class="note">Buzzes on the side they're on, or both if they're straight behind</p>
+     <dl>
+      <div><dt>Following</dt><dd>Two pulses</dd></div>
+      <div><dt>Closing in</dt><dd>Pulses get faster</dd></div>
+      <div><dt>Urgent</dt><dd>Continuous</dd></div>
+     </dl>
     </div>
     <div class="strength">
      <div class="stepper"><span class="slabel">Strength</span>
@@ -380,11 +345,17 @@ h3{margin:0 0 6px;font-size:15px;font-weight:600}
    <section id="careCard" class="glass card" hidden>
     <div class="chead"><h2>Care</h2><p id="careComp"></p></div>
     <div class="mslot" id="careModel">
-     <model-viewer id="careMv" src="care/models/jacket.glb" alt="3D model of the Nike Detect Jacket" camera-controls camera-orbit="0deg 85deg auto" exposure="0.8" shadow-intensity="1" auto-rotate auto-rotate-delay="3000" rotation-per-second="18deg" interaction-prompt="none" touch-action="pan-y" loading="lazy">
-      <img slot="poster" src="care/models/jacket_poster.webp" alt="Nike Detect Jacket, front view" width="1200" height="1200" loading="lazy">
+     <model-viewer id="careMv" src="care/models/jacket.glb" alt="3D model of the Nike Detect Hoodie" camera-controls camera-orbit="0deg 85deg auto" exposure="0.8" shadow-intensity="1" auto-rotate auto-rotate-delay="3000" rotation-per-second="18deg" interaction-prompt="none" touch-action="pan-y" loading="lazy">
+      <img slot="poster" src="care/models/jacket_poster.webp" alt="Nike Detect Hoodie, front view" width="1200" height="1200" loading="lazy">
      </model-viewer>
     </div>
     <div class="links2"><a class="chip blue" href="care/">View care instructions</a></div>
+   </section>
+
+   <section id="glassCard" class="glass card" hidden>
+    <div class="chead"><h2>Glasses</h2><p>Meta Ray-Ban Display view</p></div>
+    <p class="note">Meta Ray-Ban Display Simulator required</p>
+    <div class="links2"><a class="chip blue" href="glasses/" target="_blank" rel="noopener">Open the glasses view</a></div>
    </section>
   </div>
  </div>
@@ -448,7 +419,7 @@ const DEMO='0200150002000000000d0d4600c80000000000000177005c01e10000000000000000
 '0288130102000000000d0d466fc800002b0017005148008702024d0047021116000162ff270219180003aa002a02191900046bff370219190005a3002b02191900e159001b015c012b0027002a02 0289130102000000000d0d466fc800002b001700514b0092020162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e159001b015d012b0027002a02 028a130102000000000d0d466fc800002b001700515000a2020162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e159001b015f012b0027002a02 028b130102000000000d0d466fc800002b001700515000a9020162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e159001b0160012b0027002a02 028c130102000000000d0d466fc800002c001700514d00b5020162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e15d00200162012c0027002a02 028d130102000000000d0d466fc800002c001700500162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e15d00200164012c0027002a02 028e130102000000000d0d466fc800002c001700500162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e15d00200165012c0027002a02 028f130102000000000d0d466fc800002c001800500162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e15d00200166012c0027002a02 ';
 // iPhones and iPads (an iPad can say it's a Mac): no browser there can use Bluetooth
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const WIFI_NAME='LD2450-Radar',WIFI_PASS='radar1234';   // the jacket's own Wi-Fi (AP_SSID, AP_PASS in the firmware)
+const WIFI_NAME='LD2450-Radar',WIFI_PASS='radar1234';   // the hoodie's own Wi-Fi (AP_SSID, AP_PASS in the firmware)
 const $=id=>document.getElementById(id);
 
 // ---------- Look (the app's Theme) ----------
@@ -486,9 +457,9 @@ $('bD2i').innerHTML=icon('play');$('wIcon').innerHTML=icon('ant',2.2);
 
 const CARE_DATA={"composition":[{"part":"Body","construction":"Fleece","textile":true,"fibres":[{"fibre":"Cotton","percent":100}],"finish":"Glass bead and vinyl laminate"},{"part":"Pockets","construction":"Vinyl laminate","textile":false,"fibres":[]}]};
 // ---------- Journey (firmware v8.3): where your steps took you, and what came up behind you ----------
-// The jacket adds up your steps and turns from its IMU (no GPS), so the shape is right but the
+// The hoodie adds up your steps and turns from its IMU (no GPS), so the shape is right but the
 // direction drifts a little over time: a sketch of the route, not a map. Everything is kept in
-// the jacket's journey frame: x = right of the way you faced at the start, y = ahead of it, metres.
+// the hoodie's journey frame: x = right of the way you faced at the start, y = ahead of it, metres.
 function parseJourney(dv,o){            // the 13-byte journey block after the targets, or null (older firmware)
  if(dv.byteLength<o+13||dv.getUint8(o)!==0xE1)return null;
  const f=dv.getUint8(o+12);
@@ -508,7 +479,7 @@ function toWorld(j,tx,ty){const a=j.h*Math.PI/180,s=Math.sin(a),c=Math.cos(a);re
 //     mean of the leftovers over about 40 s, held level across gaps and past the last fix;
 //  3. fixes worse than ±25 m are not used; fixes far off that smoothed line are dropped and the
 //     fit is done again.
-// The result is drawn in the jacket's own frame (start facing up), so the picture doesn't turn
+// The result is drawn in the hoodie's own frame (start facing up), so the picture doesn't turn
 // when GPS locks on: display = s * route + R(-th) * offset(t). North in that frame is (sin th, cos th).
 const GEO={MAX_ACC:25,SIGMA:40,RIDGE:0.05,MIN_FIX:10,MIN_SPREAD:12,SCALE_SPREAD:30,S_MIN:0.7,S_MAX:1.4,MAX_GRID:1000};
 function geoENU(lat,lon,o){const R=6371008.8,k=Math.PI/180;return [(lon-o.lon)*k*R*Math.cos(o.lat*k),(lat-o.lat)*k*R];}
@@ -617,9 +588,9 @@ function makeJourney(storeKey){
   const now=Date.now();J.lastAt=now;
   if(J.id!==j.id&&!(J.id===null&&J.load(j.id)))J.reset(j.id);
   if(j.t!==J.tick.t)J.tick={t:j.t,at:now};
-  const tj=j.t+Math.min(0.99,(now-J.tick.at)/1000);   // the jacket sends whole seconds: add the fraction
+  const tj=j.t+Math.min(0.99,(now-J.tick.at)/1000);   // the hoodie sends whole seconds: add the fraction
   let last=J.pts[J.pts.length-1];
-  if(last&&tj+3<last.t){J.reset(j.id);last=null;}    // went back in time: the jacket restarted
+  if(last&&tj+3<last.t){J.reset(j.id);last=null;}    // went back in time: the hoodie restarted
   let changed=false;
   if(!last||Math.hypot(j.x-last.x,j.y-last.y)>=0.25||tj-last.t>=3){
    J.pts.push({t:+tj.toFixed(2),x:j.x,y:j.y,h:j.h});changed=true;
@@ -649,7 +620,7 @@ function makeJourney(storeKey){
   if(changed)J.save(false);
   return changed;
  };
- // A phone GPS fix: stored against the jacket's clock (journey seconds), as east/north metres from
+ // A phone GPS fix: stored against the hoodie's clock (journey seconds), as east/north metres from
  // the journey's first fix. Returns why it wasn't used, if it wasn't.
  J.addFix=function(lat,lon,acc,ts){
   if(J.id===null||J.tick.t<0)return 'nojourney';
@@ -849,7 +820,7 @@ function bindPace(){const bar=$('pacebar');if(!bar)return;
 
 // ---------- Motors unplugged (firmware v8.3): this page does the alerting instead ----------
 // Same rules as the iPhone app: a notification when an alert starts or gets worse, "following"
-// again every 30 s while it lasts, and one if the radar or the jacket drops out.
+// again every 30 s while it lasts, and one if the radar or the hoodie drops out.
 const AL={lvl:0,cur:0,zeroAt:0,followAt:0,radarBad:0,radarSaid:false,ctx:null,flash:0,title:'',canNotify:false};
 const tapped=()=>!navigator.userActivation||navigator.userActivation.hasBeenActive;   // sound and buzz need a tap first
 function alertSound(lvl){
@@ -863,7 +834,7 @@ function alertSound(lvl){
  }catch(e){}
 }
 function unlockSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(C&&!AL.ctx)AL.ctx=new C();if(AL.ctx&&AL.ctx.state==='suspended')AL.ctx.resume();}catch(e){}}
-// Pages served over https can show system notifications; the jacket's own WiFi page (http) can't,
+// Pages served over https can show system notifications; the hoodie's own WiFi page (http) can't,
 // so there it's a sound, a vibration where the phone allows it, and the tab title.
 async function askNotify(){
  unlockSound();
@@ -883,7 +854,7 @@ function alertNow(title,body,lvl){
  }
 }
 const sideWords=b=>Math.abs(b)<6?'directly behind':Math.abs(b)<25?'behind, '+(b<0?'left':'right'):(b<0?'left':'right')+' side';
-// Call with every reading (live = a real jacket, not the demo). Returns true while motors are unplugged.
+// Call with every reading (live = a real hoodie, not the demo). Returns true while motors are unplugged.
 function alertTick(d,live){
  const now=Date.now();
  if(!d||!d.j||!d.j.out||!live){AL.lvl=d?d.lvl:0;AL.cur=0;return !!(d&&d.j&&d.j.out);}
@@ -901,7 +872,7 @@ function alertTick(d,live){
  AL.lvl=L;
  return true;
 }
-function alertLinkLost(wasOut){if(wasOut)alertNow('Connection lost','No alerts until the jacket reconnects.',0);}
+function alertLinkLost(wasOut){if(wasOut)alertNow('Connection lost','No alerts until the hoodie reconnects.',0);}
 // the tab title blinks for a few seconds after an alert, so it shows from another tab
 setInterval(()=>{if(AL.flash&&Date.now()<AL.flash){const t=Math.floor(Date.now()/600)%2?'⚠ '+AL.title:'Nike Detect';if(document.title!==t)document.title=t;}
  else if(AL.flash){AL.flash=0;}},300);
@@ -999,14 +970,14 @@ function paintRadar(){if(!raf)radarFrame();}
 let last=null,phase='idle',stale=false,badVer=null;
 function heroFor(){
  const d=last;
- if(badVer!==null)return {t:'Firmware not supported',dt:badVer<2?'Flash v8.4 or later':'Page out of date: jacket sends packet v'+badVer,ic:'excl',sev:-1};
+ if(badVer!==null)return {t:'Firmware not supported',dt:badVer<2?'Flash v8.4 or later':'Page out of date: hoodie sends packet v'+badVer,ic:'excl',sev:-1};
  if(!d){
   if(phase=='reconnecting')return {t:'Reconnecting…',dt:'Connection lost',ic:'noant',sev:-1};
   if(phase=='connecting')return {t:'Connecting…',dt:'',ic:'hour',sev:-1};
   if(phase=='connected')return {t:'Waiting…',dt:'',ic:'hour',sev:-1};
   return {t:'Not connected',dt:'',ic:'noant',sev:-1};
  }
- if(stale)return {t:'No data from the jacket',dt:'',ic:'noant',sev:-1};
+ if(stale)return {t:'No data from the hoodie',dt:'',ic:'noant',sev:-1};
  if(!d.ok)return {t:'No radar data',dt:'',ic:'excl',sev:-1};
  const off=d.hap?'':', alerts off',b=d.brg,side=Math.abs(b)<6?'Straight behind':Math.abs(b)+'° '+(b<0?'left':'right');
  if(d.lvl==3)return {t:'Urgent',dt:side+off,dist:d.ar,ic:'tri',sev:3};
@@ -1041,7 +1012,7 @@ function renderHero(){
 }
 
 // ---------- The cards ----------
-const SEG={2:0,0:1,1:2};      // jacket mode (0 standing, 1 walking, 2 auto) -> segment position
+const SEG={2:0,0:1,1:2};      // hoodie mode (0 standing, 1 walking, 2 auto) -> segment position
 function renderCards(){
  const d=last,has=!!d&&badVer===null;
  ['radarCard','modeCard','motorsCard','journeyCard','careCard','glassCard'].forEach(id=>$(id).hidden=!has);
@@ -1083,14 +1054,14 @@ function renderCards(){
 function renderWaiting(){
  const connected=phase=='connected';
  if(badVer!==null){setText('wTitle','Firmware not supported');
-  setText('help','The jacket sends an older packet format. Flash firmware v8.4 or later, then reconnect.');drawRadar($('c0'),null,0);return;}
- setText('wTitle',phase=='reconnecting'?'Reconnecting…':connected?'Connected':phase=='connecting'?'Connecting…':'Power on the jacket');
- const wifi='join the jacket\'s Wi-Fi, <b>'+WIFI_NAME+'</b> (password '+WIFI_PASS+'), then open <a href="http://192.168.4.1/">192.168.4.1</a>';
+  setText('help','The hoodie sends an older packet format. Flash firmware v8.4 or later, then reconnect.');drawRadar($('c0'),null,0);return;}
+ setText('wTitle',phase=='reconnecting'?'Reconnecting…':connected?'Connected':phase=='connecting'?'Connecting…':'Power on the hoodie');
+ const wifi='join the hoodie\'s Wi-Fi, <b>'+WIFI_NAME+'</b> (password '+WIFI_PASS+'), then open <a href="http://192.168.4.1/">192.168.4.1</a>';
  if(!navigator.bluetooth)$('help').innerHTML=IOS?
   'iOS browsers do not support Web Bluetooth. Use the <b>iOS app</b>, or '+wifi+'. Demo mode runs in this browser.':
   'This browser does not support Web Bluetooth. Open this page in <b>Google Chrome</b> (macOS, Windows or Android), or '+wifi+'. Demo mode runs in any browser.';
  else setText('help',phase=='reconnecting'?'Connection lost. Retrying every 2 s.':connected?'Waiting for the first radar packet.':
-  'Click Connect to pair with the jacket. Requires firmware v8.4 or later.');
+  'Click Connect to pair with the hoodie. Requires firmware v8.4 or later.');
  drawRadar($('c0'),null,0);
 }
 function render(){renderHero();renderCards();}
@@ -1119,10 +1090,10 @@ let times=[];
 function got(d){
  if(!d)return;
  if(d.badVersion!==undefined){badVer=d.badVersion;last=null;
-  status(d.badVersion<2?'Firmware not supported: flash v8.4 or later':'Page out of date: jacket sends packet version '+d.badVersion);render();return;}
+  status(d.badVersion<2?'Firmware not supported: flash v8.4 or later':'Page out of date: hoodie sends packet version '+d.badVersion);render();return;}
  badVer=null;lastPkt=Date.now();stale=false;
  const now=lastPkt;times.push(now);while(times.length&&now-times[0]>2000)times.shift();
- if(!demoT){status('Connected to '+(dev&&dev.name||'the jacket'));setText('ups',Math.round(times.length/2)+' packets/s');}
+ if(!demoT){status('Connected to '+(dev&&dev.name||'the hoodie'));setText('ups',Math.round(times.length/2)+' packets/s');}
  window.lastPacket=d;
  extrasFor(d,!demoT);
  if(BC)try{BC.postMessage({type:'pkt',d:d,demo:!!demoT});}catch(e){}
@@ -1138,7 +1109,7 @@ function onNotify(e){
 async function link(){
  if(!dev||!want)return;
  phase=phase=='reconnecting'?'reconnecting':'connecting';
- status((phase=='reconnecting'?'Reconnecting to ':'Connecting to ')+(dev.name||'the jacket')+'…');render();
+ status((phase=='reconnecting'?'Reconnecting to ':'Connecting to ')+(dev.name||'the hoodie')+'…');render();
  try{
   const srv=await dev.gatt.connect();
   const svc=await srv.getPrimaryService(SVC);
@@ -1148,7 +1119,7 @@ async function link(){
   await st.startNotifications();
   if(!want){dev.gatt.disconnect();return;}   // Disconnect was clicked while connecting
   stateChr=st;cmdChr=cm;lastPkt=Date.now();times=[];stale=false;phase='connected';
-  status('Connected to '+(dev.name||'the jacket'));
+  status('Connected to '+(dev.name||'the hoodie'));
   setUi();render();
  }catch(e){
   status('Connection failed ('+e.message+'). Retrying…');
@@ -1165,7 +1136,7 @@ async function connect(){
  if(!navigator.bluetooth){status('Web Bluetooth is not available in this browser');return;}
  stopDemo();
  try{dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}]});}
- catch(e){status(e.name=='NotFoundError'?'No device selected. Check the jacket is powered on.':'Bluetooth: '+e.message);return;}
+ catch(e){status(e.name=='NotFoundError'?'No device selected. Check the hoodie is powered on.':'Bluetooth: '+e.message);return;}
  dev.ongattserverdisconnected=onGone;
  want=true;phase='connecting';setUi();
  link();
@@ -1228,7 +1199,7 @@ $('jT').onclick=()=>{V3.mode='time';setSeg('jT','jL',true);V3.paint();};
 $('jL').onclick=()=>{V3.mode='flat';setSeg('jT','jL',false);V3.paint();};
 
 // ---------- Phone GPS: the Journey card's GPS button ----------
-// Runs only while connected to the jacket (never in the demo). The choice is remembered; once the
+// Runs only while connected to the hoodie (never in the demo). The choice is remembered; once the
 // browser has granted location it starts again by itself on the next connection. The screen is
 // kept on while it runs, because the browser stops location updates when the screen is off.
 var GPS={pref:false,watch:null,perm:'',err:'',acc:null,why:'',wake:null};
@@ -1274,7 +1245,7 @@ function gpsNote(f){
  if(fused)return 'Corrected with phone GPS ('+(acc||'±'+Math.round(f.acc)+' m')+', '+f.used+' fixes): '+done;
  if(GPS.acc==null)return 'Phone GPS on, waiting for a fix. The screen stays on while GPS is on: the browser stops location updates when it turns off.';
  if(GPS.acc>GEO.MAX_ACC)return 'Phone GPS '+acc+': too coarse to use (limit ±'+GEO.MAX_ACC+' m). Route is IMU dead reckoning only.';
- if(GPS.why==='stale'||GPS.why==='nojourney')return 'Phone GPS '+acc+': waiting for route data from the jacket.';
+ if(GPS.why==='stale'||GPS.why==='nojourney')return 'Phone GPS '+acc+': waiting for route data from the hoodie.';
  return 'Phone GPS '+acc+': aligning. Needs about 50 m of walking in the open.';
 }
 function gpsUi(){
