@@ -16,16 +16,16 @@
   Controls (the Neural Band or the touchpad send these as keys; the simulator's buttons too):
     Left / Right   switch view: Alert, Radar, Steps
     Up / Down      brighter / dimmer
-    Select (Enter) connect to the jacket over Bluetooth where the browser can (desktop Chrome),
+    Select (Enter) connect to the hoodie over Bluetooth where the browser can (desktop Chrome),
                    otherwise start or stop the demo
 
   Where the radar comes from, first one that works:
-    1. live.html open in another tab of the same Chrome, connected to the jacket (or playing its
+    1. live.html open in another tab of the same Chrome, connected to the hoodie (or playing its
        demo): every reading is passed here. This is how to see it live in the simulator.
     2. Bluetooth straight from this page (desktop Chrome only; the glasses have no Web Bluetooth)
     3. the built-in demo: 40 s recorded from the firmware's tracking, looping, after 3 s with nothing else
   On the glasses themselves only the demo works for now: live data there needs a relay from the
-  phone (the next step), because the jacket talks Bluetooth to the phone, not to the glasses.
+  phone (the next step), because the hoodie talks Bluetooth to the phone, not to the glasses.
 
   To try it: Chrome > install "Meta Ray-Ban Display Simulator" from the Chrome Web Store > open
   this page > click the extension's icon to turn the simulator on.
@@ -42,7 +42,6 @@ body{touch-action:none}
 canvas{position:absolute;inset:0;width:100%;height:100%}
 .top{position:absolute;top:4.5vmin;left:0;right:0;text-align:center;font-size:3.6vmin;letter-spacing:.14em;font-weight:600;color:var(--dim);text-transform:uppercase}
 .top b{color:var(--w);font-weight:700}
-.top .wm{display:inline-block;width:auto;height:2.7vmin;vertical-align:baseline;filter:brightness(0) invert(1);opacity:.62}   /* NIKE DETECT wordmark, white at the label's dim level */
 .big{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
 #aWord{top:31%;font-size:6.2vmin;font-weight:800;letter-spacing:.08em}
 #aDist{top:39%;font-size:15vmin;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
@@ -64,7 +63,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 </style></head><body>
 <div id="stage">
  <canvas id="cv"></canvas>
- <div class="top" id="top"><img class="wm" src="../nike-detect.svg" alt="Nike Detect" width="123" height="13"> · <b id="src">waiting</b></div>
+ <div class="top" id="top">Nike Detect · <b id="src">waiting</b></div>
  <div id="clear" hidden><i></i><span id="clearT">Clear behind</span></div>
  <div class="big" id="aWord" hidden></div>
  <div class="big" id="aDist" hidden></div>
@@ -81,9 +80,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 const $=id=>document.getElementById(id);
 function setText(id,t){const e=$(id);if(e&&e.textContent!==t)e.textContent=t;}
 // ---------- Journey (firmware v8.3): where your steps took you, and what came up behind you ----------
-// The jacket adds up your steps and turns from its IMU (no GPS), so the shape is right but the
+// The hoodie adds up your steps and turns from its IMU (no GPS), so the shape is right but the
 // direction drifts a little over time: a sketch of the route, not a map. Everything is kept in
-// the jacket's journey frame: x = right of the way you faced at the start, y = ahead of it, metres.
+// the hoodie's journey frame: x = right of the way you faced at the start, y = ahead of it, metres.
 function parseJourney(dv,o){            // the 13-byte journey block after the targets, or null (older firmware)
  if(dv.byteLength<o+13||dv.getUint8(o)!==0xE1)return null;
  const f=dv.getUint8(o+12);
@@ -113,9 +112,9 @@ function makeJourney(storeKey){
   const now=Date.now();
   if(J.id!==j.id&&!(J.id===null&&J.load(j.id)))J.reset(j.id);
   if(j.t!==J.tick.t)J.tick={t:j.t,at:now};
-  const tj=j.t+Math.min(0.99,(now-J.tick.at)/1000);   // the jacket sends whole seconds: add the fraction
+  const tj=j.t+Math.min(0.99,(now-J.tick.at)/1000);   // the hoodie sends whole seconds: add the fraction
   let last=J.pts[J.pts.length-1];
-  if(last&&tj+3<last.t){J.reset(j.id);last=null;}    // went back in time: the jacket restarted
+  if(last&&tj+3<last.t){J.reset(j.id);last=null;}    // went back in time: the hoodie restarted
   let changed=false;
   if(!last||Math.hypot(j.x-last.x,j.y-last.y)>=0.25||tj-last.t>=3){
    J.pts.push({t:+tj.toFixed(2),x:j.x,y:j.y,h:j.h});changed=true;
@@ -238,7 +237,7 @@ const DEMO='0200150002000000000d0d4600c80000000000000177005c01e10000000000000000
 '0280130102000000000d0d466fc8000029001600514e003002024f0025021115000162ff270219180003aa002a02191900046bff370219190005a3002b02191900e151000f015001290026002a02 0281130102000000000d0d466fc800002a001600514d003e02024e0032021115000162ff270219180003aa002a02191900046bff370219190005a3002b02191900e15500150152012a0026002a02 0282130102000000000d0d466fc800002a001600514f004c02024e003f021116000162ff270219180003aa002a02191900046bff370219190005a3002b02191900e15500150153012a0026002a02 0283130102000000000d0d466fc800002a001600514c005002024d0047021116000162ff270219180003aa002a02191900046bff370219190005a3002b02191900e15500150155012a0026002a02 0284130102000000000d0d466fc800002a001600514b005f02024d0047021116000162ff270219180003aa002a02191900046bff370219190005a3002b02191900e15500150156012a0026002a02 0285130102000000000d0d466fc800002a0017005149006c02024d0047021116000162ff270219180003aa002a02191900046bff370219190005a3002b02191900e15500150157012a0026002a02 0286130102000000000d0d466fc800002a001700514d007602024d0047021116000162ff270219180003aa002a02191900046bff370219190005a3002b02191900e15500150159012a0027002a02 0287130102000000000d0d466fc800002b0017005148007c02024d0047021116000162ff270219180003aa002a02191900046bff370219190005a3002b02191900e159001b015b012b0027002a02 '+
 '0288130102000000000d0d466fc800002b0017005148008702024d0047021116000162ff270219180003aa002a02191900046bff370219190005a3002b02191900e159001b015c012b0027002a02 0289130102000000000d0d466fc800002b001700514b0092020162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e159001b015d012b0027002a02 028a130102000000000d0d466fc800002b001700515000a2020162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e159001b015f012b0027002a02 028b130102000000000d0d466fc800002b001700515000a9020162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e159001b0160012b0027002a02 028c130102000000000d0d466fc800002c001700514d00b5020162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e15d00200162012c0027002a02 028d130102000000000d0d466fc800002c001700500162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e15d00200164012c0027002a02 028e130102000000000d0d466fc800002c001700500162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e15d00200165012c0027002a02 028f130102000000000d0d466fc800002c001800500162ff2702191800024d00470219160003aa002a02191900046bff370219190005a3002b02191900e15d00200166012c0027002a02 ';
 const SVC='c0de0001-5ad2-4b6e-9a3f-7e1b2c3d4e5f',STATE='c0de0002-5ad2-4b6e-9a3f-7e1b2c3d4e5f';
-// the jacket's Bluetooth packet (version 2, see BLUETOOTH PACKET in the firmware), same as live.html
+// the hoodie's Bluetooth packet (version 2, see BLUETOOTH PACKET in the firmware), same as live.html
 function parsePacket(dv){
  if(!dv||dv.byteLength<21)return null;
  const u=i=>dv.getUint8(i),s16=i=>dv.getInt16(i,true),f=u(2),nr=u(20)&15,nt=u(20)>>4;
