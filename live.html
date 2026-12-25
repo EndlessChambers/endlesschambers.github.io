@@ -1254,7 +1254,8 @@ async function mapLoad(){
 }
 function mapLayers(L,map){
  for(const id of ['jh','jr','js','ja'])map.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:[]}});
- for(const id of ['poi_r20','poi_r7','poi_r1'])if(map.getLayer(id))map.setLayoutProperty(id,'visibility','none');   // shops, bins, parking
+ for(const id of ['poi_r20','poi_r7','poi_r1','highway-shield-non-us','highway-shield-us-interstate','road_shield_us','road_one_way_arrow','road_one_way_arrow_opposite'])
+  if(map.getLayer(id))map.setLayoutProperty(id,'visibility','none');   // shops, bins, parking, road numbers, one-way arrows
  if(map.getLayer('building'))map.setLayerZoomRange('building',13,24);
  if(map.getLayer('building-3d'))map.setPaintProperty('building-3d','fill-extrusion-color','#ECEAE6');
  map.setLight({anchor:'viewport',color:'#fff',intensity:.22,position:[1.2,210,35]});
