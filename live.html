@@ -17,7 +17,8 @@
   GPS button on the Journey card: the device's location (Geolocation API) corrects the IMU route's
   heading drift and scale, and puts it on a street map (OpenStreetMap data from OpenFreeMap, drawn
   by MapLibre, loaded only then). In practice Android Chrome, the only phone browser with Web
-  Bluetooth, or Chrome on a laptop.
+  Bluetooth, or Chrome on a laptop. In the demo the map is on from the start, in any browser: the
+  radar readings are the recorded ones, the walk is laid round a block in Soho, London.
   The Bluetooth name, the Wi-Fi name and the internal keys still say RearRadar / LD2450-Radar /
   rear-radar: they live in the firmware and in saved browser data, so they are left as they are.
 -->
@@ -675,17 +676,32 @@ function makeJourney(storeKey){
  return J;
 }
 
-// The demo is 40 s on a loop: carry the route on from where the last loop ended, so it keeps going
+// The demo is 40 s on a loop, so its walk goes round a block: up Greek Street to Soho Square, along
+// the square, down Frith Street and back by Bateman Street, on the block's own pavement, about 280 m
+// a lap. The radar readings and the distance walked are as recorded; only where it happens is made up.
+const DEMO_WALK=(()=>{
+ const P=[[-.131087,51.514261],[-.131311,51.514582],[-.131577,51.514986],[-.131983,51.514883],[-.132261,51.514811],[-.131782,51.514108],[-.131738,51.514056]];
+ const o={lon:P[0][0],lat:P[0][1]},E=P.concat([P[0]]).map(p=>geoENU(p[1],p[0],o)),S=[0],START=22;
+ for(let i=1;i<E.length;i++)S.push(S[i-1]+Math.hypot(E[i][0]-E[i-1][0],E[i][1]-E[i-1][1]));
+ const lap=S[S.length-1];
+ const on=m=>{m=(m%lap+lap)%lap;let i=1;while(S[i]<m)i++;const u=(m-S[i-1])/(S[i]-S[i-1]);return [E[i-1][0]+(E[i][0]-E[i-1][0])*u,E[i-1][1]+(E[i][1]-E[i-1][1])*u];};
+ const at=m=>{let e=0,n=0;for(let k=-4;k<=4;k++){const q=on(m+k);e+=q[0]/9;n+=q[1]/9;}return [e,n];};      // corners rounded, as you'd walk them
+ const way=m=>{const a=at(m-1),b=at(m+1);return Math.atan2(b[0]-a[0],b[1]-a[1]);};
+ const z=at(START),d=way(START),c=Math.cos(d),n=Math.sin(d),g=geoLL(z[0],z[1],o);
+ return {geo:{lon:g[0],lat:g[1]},lap:lap,
+  fit:{ok:true,used:0,s:1,th:-d,T:[0,0],off:{at:()=>[0,0]},scaled:false},          // where the journey frame sits on the map
+  at:m=>{const q=at(START+m),e=q[0]-z[0],k=q[1]-z[1];return {x:e*c-k*n,y:e*n+k*c,h:((way(START+m)-d)*180/Math.PI+720)%360};}};
+})();
 function makeDemoLoop(){
- const L={n:0,x:0,y:0,h:0,t:0,steps:0,end:null};
+ const L={m:0,t:0,steps:0,px:null,py:0,end:null};
  L.apply=function(d){
   if(!d||!d.j)return d;
-  const j=d.j,a=L.h*Math.PI/180,s=Math.sin(a),c=Math.cos(a);
-  d.j=Object.assign({},j,{x:L.x+j.x*c+j.y*s,y:L.y-j.x*s+j.y*c,h:(j.h+L.h)%360,t:j.t+L.t,steps:j.steps+L.steps});
+  const j=d.j;if(L.px!==null)L.m+=Math.hypot(j.x-L.px,j.y-L.py);L.px=j.x;L.py=j.y;
+  d.j=Object.assign({},j,DEMO_WALK.at(L.m),{t:j.t+L.t,steps:j.steps+L.steps});
   L.end=d.j;return d;
  };
- L.next=function(){if(!L.end)return;L.n++;L.x=L.end.x;L.y=L.end.y;L.h=L.end.h;L.t=L.end.t+1;L.steps=L.end.steps;};
- L.reset=function(){L.n=0;L.x=L.y=L.h=L.t=L.steps=0;L.end=null;};
+ L.next=function(){if(!L.end)return;L.t=L.end.t+1;L.steps=L.end.steps;L.px=null;};
+ L.reset=function(){L.m=L.t=L.steps=0;L.px=null;L.end=null;};
  return L;
 }
 
@@ -1174,9 +1190,10 @@ function send(cmd){
 // ---------- Demo: 40 s recorded from the firmware's own tracking and alert code ----------
 const DEMO_PKTS=DEMO.trim().split(/\s+/).map(h=>{const b=new Uint8Array(h.length/2);
  for(let i=0;i<b.length;i++)b[i]=parseInt(h.slice(i*2,i*2+2),16);return new DataView(b.buffer);});
+function demoRoute(){DL.reset();JD.reset(null);MV.src='';}   // back to where the walk starts, the map too
 function startDemo(){
  if(want)disconnect();
- demoI=0;clearInterval(demoT);DL.reset();JD.reset(null);
+ demoI=0;clearInterval(demoT);demoRoute();
  demoT=setInterval(()=>{got(DL.apply(parsePacket(DEMO_PKTS[demoI])));demoI=(demoI+1)%DEMO_PKTS.length;if(demoI===0)DL.next();
   if(Date.now()-noteT>2000)status('Demo: '+Math.floor(demoI/10)+' of '+Math.round(DEMO_PKTS.length/10)+' s, standing then walking');},100);
  phase='demo';setUi();
@@ -1194,7 +1211,7 @@ $('sw').onclick=()=>send('w');
 $('bz').onclick=()=>send(last&&!last.hap?'h1':'h0');
 document.querySelectorAll('.key').forEach(b=>{b.onclick=()=>send('t'+b.dataset.m);});
 $('mo').onclick=async()=>{const out=!!(last&&last.j&&last.j.out);if(!out&&!demoT)await askNotify();send(out?'u0':'u1');};
-$('jNew').onclick=()=>{if(demoT){DL.reset();JD.reset(null);V3.paint();return;}if(confirm('Start a new journey from here? The current route will be cleared.'))send('j');};
+$('jNew').onclick=()=>{if(demoT){demoRoute();paintJourney();return;}if(confirm('Start a new journey from here? The current route will be cleared.'))send('j');};
 document.querySelectorAll('.round,.key,.toggle,.cta,.seg button,.chip,.mseg button').forEach(b=>b.classList.add('press'));
 
 // Nothing for 2 s while connected: say so (the link usually drops a few seconds later)
@@ -1205,6 +1222,7 @@ reduceMotion.addEventListener&&reduceMotion.addEventListener('change',()=>{if(la
 
 // ---------- v8.3: journey, steps, motors unplugged, care ----------
 const JR=makeJourney('rr-journey'),JD=makeJourney(null),DL=makeDemoLoop();
+JD.geoFit=()=>GPS.demo?DEMO_WALK.fit:null;
 const curJ=()=>(typeof demoT!=='undefined'&&demoT)?JD:JR;
 const V3=makeView3D($('j3'),curJ,{font:ROUND,ink:C.ink,ink2:C.ink2,grey:C.grey,accent:C.accent,moving:C.moving,closing:C.closing,urgent:C.urgent,rgba:rgba});
 function setSeg(a,b,on){$(a).setAttribute('aria-pressed',on?'true':'false');$(b).setAttribute('aria-pressed',on?'false':'true');}
@@ -1217,17 +1235,21 @@ $('jT').onclick=()=>jMode('time');$('jL').onclick=()=>jMode('flat');
 
 // ---------- GPS on: the journey on a street map ----------
 // Streets and buildings from OpenStreetMap, served free and without a key by OpenFreeMap, drawn by
-// MapLibre. Nothing is fetched until GPS has a fix: never in the demo, never with GPS off. Until the
-// route lines up with the fixes only your position shows; from then on the route, the people behind
-// you and the alerts sit where they happened. No internet or no WebGL2: the plain 3D view stays.
+// MapLibre. Nothing is fetched until the Journey card is near the screen and there's a place to show:
+// a GPS fix, or the demo's walk. Until the route lines up with the fixes only your position shows;
+// from then on the route, the people behind you and the alerts sit where they happened. No internet
+// or no WebGL2: the plain 3D view stays.
 const MAP_LIB='https://cdn.jsdelivr.net/npm/maplibre-gl@6.22.0/dist/maplibre-gl',MAP_STYLE='https://tiles.openfreemap.org/styles/liberty',MAP_PITCH=60;
 const MV={state:'',on:false,map:null,me:null,tgt:null,pos:null,cam:null,box:null,free:false,look:null,zoom:null,
- hold:0,back:0,snap:true,mine:false,raf:0,ts:0,at:0,wait:0,key:'',up:null,why:'',quick:0};
-function mapWanted(){return !demoT&&GPS.pref&&GPS.err!=='denied'&&(MV.on||!!(JR.geo&&JR.gps.length));}
+ hold:0,back:0,snap:true,mine:false,raf:0,ts:0,at:0,wait:0,key:'',up:null,why:'',quick:0,src:'',kept:false,road:null,near:!('IntersectionObserver' in window)};
+function mapWanted(){return demoT?GPS.demo:GPS.pref&&GPS.err!=='denied'&&(MV.kept||!!(JR.geo&&JR.gps.length));}
 function paintJourney(){
+ const src=demoT?'demo':'live';
+ if(src!==MV.src){                // never carry a place over between the demo and a real walk
+  Object.assign(MV,{src:src,kept:false,tgt:null,pos:null,cam:null,box:null,key:'-',snap:true,free:false,look:null,zoom:null});setSeg('jF','jR',V3.follow);}
  const want=mapWanted();
- if(want&&!MV.state)mapLoad();
- const on=want&&MV.state==='ready';
+ if(want&&!MV.state&&MV.near)mapLoad();
+ const on=want&&MV.state==='ready';if(on&&src==='live')MV.kept=true;
  if(on!==MV.on){MV.on=on;MV.snap=on;$('jw').classList.toggle('map',on);$('jm').inert=!on;setText('jT',on?'3D':'Time');}
  if(on)mapPaint();else V3.paint();
 }
@@ -1265,7 +1287,7 @@ function mapLayers(L,map){
  map.addLayer({id:'jr1',type:'line',source:'jr',layout:round,paint:{'line-color':C.accent,'line-width':byZoom(3,6.5,9)}});
  map.addLayer({id:'js',type:'circle',source:'js',paint:{'circle-color':['get','c'],'circle-opacity':.85,'circle-radius':byZoom(1.5,3.5,6),'circle-pitch-alignment':'map'}});
  map.addLayer({id:'ja',type:'circle',source:'ja',paint:{'circle-color':['get','c'],'circle-opacity':.2,'circle-radius':8,'circle-stroke-width':2.5,'circle-stroke-color':['get','c']}});
- map.addLayer({id:'jal',type:'symbol',source:'ja',layout:{'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':12,
+ map.addLayer({id:'jal',type:'symbol',source:'ja',filter:['<=',['get','o'],3],layout:{'text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':12,
   'text-variable-anchor':['left','right','bottom','top'],'text-radial-offset':1.1,'symbol-sort-key':['get','o']},
   paint:{'text-color':C.ink,'text-halo-color':'#fff','text-halo-width':1.8}});
  // you: a dot flat on the street, with a beam the way you face
@@ -1285,21 +1307,21 @@ function mapLayers(L,map){
 }
 // Where you are: on the lined-up route, or the newest fix as it is until then
 function mapWhere(){
- const o=JR.geo,P=JR.pts,p=P[P.length-1],f=JR.geoFit();
+ const J=curJ(),o=demoT?DEMO_WALK.geo:J.geo,P=J.pts,p=P[P.length-1],f=J.geoFit();
  if(!o)return null;
  if(f&&f.ok&&p){
-  const W=geoWorld(f),at=W(p.x,p.y,p.t),turn=(JR.view().dh||0)-f.th*180/Math.PI;
+  const W=geoWorld(f),at=W(p.x,p.y,p.t),turn=(J.view().dh||0)-f.th*180/Math.PI;
   let go=null;                    // the way you're walking, over the last 8 m: steadier than the way you face
   for(let i=P.length-2;i>=0;i--){const q=W(P[i].x,P[i].y,P[i].t),e=at[0]-q[0],n=at[1]-q[1];
    if(Math.hypot(e,n)>=8){go=Math.atan2(e,n)*180/Math.PI;break;}}
   return {ll:geoLL(at[0],at[1],o),face:(last&&last.j?last.j.h:p.h)+turn,go:go,acc:0};
  }
- const g=JR.gps[JR.gps.length-1];
+ const g=J.gps[J.gps.length-1];
  return g?{ll:geoLL(g.e,g.n,o),face:null,go:null,acc:g.a}:null;
 }
 function mapData(w){              // the route, sightings and alerts, only when they changed
- const o=JR.geo,f=JR.geoFit(),al=JR.alerts,z=al[al.length-1],ok=!!(o&&f&&f.ok);
- const key=ok?[JR.id,JR._fv,JR.pts.length,JR.seen.length,al.length,z?z.lvl+' '+z.minR:''].join():w&&w.acc?w.ll+' '+w.acc:'';
+ const J=curJ(),o=demoT?DEMO_WALK.geo:J.geo,f=J.geoFit(),al=J.alerts,z=al[al.length-1],ok=!!(o&&f&&f.ok);
+ const key=ok?[J.id,J._fv,J.pts.length,J.seen.length,al.length,z?z.lvl+' '+z.minR:''].join():w&&w.acc?w.ll+' '+w.acc:'';
  if(key===MV.key)return;MV.key=key;
  const set=(id,a)=>MV.map.getSource(id).setData({type:'FeatureCollection',features:a});
  const feat=(type,c,p)=>({type:'Feature',properties:p||{},geometry:{type:type,coordinates:c}});
@@ -1309,22 +1331,38 @@ function mapData(w){              // the route, sightings and alerts, only when 
   set('jh',c.length?[feat('Polygon',[c])]:[]);set('jr',[]);set('js',[]);set('ja',[]);MV.box=null;return;
  }
  const W=geoWorld(f),at=(x,y,t)=>{const q=W(x,y,t);return geoLL(q[0],q[1],o);};
- const line=JR.pts.map(p=>at(p.x,p.y,p.t)),rings=al.map(a=>at(a.wx,a.wy,a.t));
+ const line=J.pts.map(p=>at(p.x,p.y,p.t)),rings=al.map(a=>at(a.wx,a.wy,a.t));
  set('jh',[]);set('jr',line.length>1?[feat('LineString',line)]:[]);
- set('js',JR.seen.map(s=>feat('Point',at(s.x,s.y,s.t),{c:s.c===3?C.closing:C.moving})));
+ set('js',J.seen.map(s=>feat('Point',at(s.x,s.y,s.t),{c:s.c===3?C.closing:C.moving})));
  set('ja',al.map((a,i)=>feat('Point',rings[i],{c:a.lvl>=3?C.urgent:a.lvl==2?C.closing:C.moving,o:al.length-i,
   n:(a.lvl>=3?'Urgent':a.lvl==2?'Closing in':'Following')+' '+a.minR.toFixed(1)+' m'})));
  let x0=180,x1=-180,y0=90,y1=-90;for(const q of line.concat(rings)){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}
  MV.box=line.length>1?[[x0,y0],[x1,y1]]:null;
 }
+// Google opens the photo nearest the spot it's given, and next to a shop that can be one taken inside,
+// so Street View aims at the middle of the road beside you (within 15 m), where Google's car drove
+const ROAD=['in',['get','class'],['literal',['trunk','primary','secondary','tertiary','minor']]];
+function roadBy(ll){
+ const N=6371008.8*Math.PI/180,E=N*Math.cos(ll[1]*Math.PI/180),K=MV.road;
+ if(K&&Math.hypot((ll[0]-K.at[0])*E,(ll[1]-K.at[1])*N)<2)return K.to;
+ let near=225,to=ll;
+ for(const f of MV.map.querySourceFeatures('openmaptiles',{sourceLayer:'transportation',filter:ROAD})){
+  const g=f.geometry;for(const L of g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[])for(let i=1;i<L.length;i++){
+   const x=(L[i-1][0]-ll[0])*E,y=(L[i-1][1]-ll[1])*N,dx=(L[i][0]-L[i-1][0])*E,dy=(L[i][1]-L[i-1][1])*N;
+   const u=Math.max(0,Math.min(1,-(x*dx+y*dy)/(dx*dx+dy*dy||1))),e=x+dx*u,n=y+dy*u;
+   if(e*e+n*n<near){near=e*e+n*n;to=[ll[0]+e/E,ll[1]+n/N];}}
+ }
+ if(to!==ll)MV.road={at:ll,to:to};return to;
+}
 function mapPaint(){              // with every reading, but four times a second is plenty
- const now=performance.now();
+ const now=performance.now();if(!MV.near)return;      // scrolled away: catch up when it's back
  if(now-MV.at<250){if(!MV.wait)MV.wait=setTimeout(()=>{MV.wait=0;if(MV.on)mapPaint();},260-(now-MV.at));return;}
  MV.at=now;const w=mapWhere()||MV.tgt;if(!w)return;
  MV.tgt=w;mapData(w);
  const up=V3.mode==='flat'?0:.82;if(up!==MV.up&&MV.map.getLayer('building-3d')){MV.up=up;MV.map.setPaintProperty('building-3d','fill-extrusion-opacity',up);}
  const h=w.face!=null?w.face:w.go;
- $('jSV').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+w.ll[1].toFixed(6)+','+w.ll[0].toFixed(6)+(h==null?'':'&heading='+Math.round((h%360+360)%360));
+ const p=roadBy(w.ll);
+ $('jSV').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p[1].toFixed(6)+','+p[0].toFixed(6)+(h==null?'':'&heading='+Math.round((h%360+360)%360));
  mapGo();
 }
 // What the camera should show: behind you looking the way you walk (3D), north up (Flat), or the whole route
@@ -1334,7 +1372,7 @@ function mapCam(w,p){
   if(c)return {lon:c.center.lng,lat:c.center.lat,zoom:c.zoom,pitch:k.pitch,brg:k.brg,top:0};}
  return {lon:p.lon,lat:p.lat,zoom:MV.zoom!=null?MV.zoom:w.acc>40?16:w.acc?17:18,pitch:k.pitch,brg:k.brg,top:flat?0:$('jm').clientHeight*.3};
 }
-function mapGo(){if(MV.on&&!MV.raf)MV.raf=requestAnimationFrame(mapStep);}
+function mapGo(){if(MV.on&&MV.near&&!MV.raf)MV.raf=requestAnimationFrame(mapStep);}
 function mapStep(ts){             // you and the camera glide to where the last reading put them, then rest
  MV.raf=0;const w=MV.tgt,map=MV.map;if(!MV.on||!w)return;
  let p=MV.pos;if(!p||Math.abs(p.lat-w.ll[1])>.002||Math.abs(p.lon-w.ll[0])>.004){p=MV.pos={lon:w.ll[0],lat:w.ll[1],face:w.face||0};MV.snap=true;}
@@ -1352,13 +1390,15 @@ function mapStep(ts){             // you and the camera glide to where the last 
  }
  if(rest)MV.ts=0;else mapGo();
 }
+if(!MV.near)new IntersectionObserver(es=>{const n=es[es.length-1].isIntersecting;if(n===MV.near)return;MV.near=n;if(n){MV.snap=true;if(last)paintJourney();}},{rootMargin:'300px'}).observe($('journeyCard'));
 addEventListener('online',()=>{if(MV.state==='failed'){MV.state='';if(last)paintJourney();}});
 
 // ---------- Phone GPS: the Journey card's GPS button ----------
-// Runs only while connected to the hoodie (never in the demo). The choice is remembered; once the
+// Runs only while connected to the hoodie. In the demo the button only shows or hides the map: it
+// never asks for your location, and never changes the real setting. The choice is remembered; once the
 // browser has granted location it starts again by itself on the next connection. The screen is
 // kept on while it runs, because the browser stops location updates when the screen is off.
-var GPS={pref:false,watch:null,perm:'',err:'',acc:null,why:'',wake:null,at:0};
+var GPS={pref:false,watch:null,perm:'',err:'',acc:null,why:'',wake:null,at:0,demo:true};
 try{GPS.pref=localStorage.getItem('rr-gps')==='1';}catch(e){}
 function gpsPref(on){GPS.pref=on;try{on?localStorage.setItem('rr-gps','1'):localStorage.removeItem('rr-gps');}catch(e){}}
 async function wakeOn(){
@@ -1404,13 +1444,13 @@ function gpsNote(f){        // only what needs doing: nothing with GPS off, noth
 function gpsUi(){
  if(!GPS||!$('jG'))return;
  const b=$('jG');
- b.setAttribute('aria-pressed',GPS.pref&&GPS.err!=='denied'&&!demoT?'true':'false');
- b.disabled=!!demoT||!navigator.geolocation;
+ b.setAttribute('aria-pressed',(demoT?GPS.demo:GPS.pref&&GPS.err!=='denied')?'true':'false');
+ b.disabled=!demoT&&!navigator.geolocation;
  const f=demoT?null:JR.geoFit();
  const n=gpsNote(f);setText('jNote',n);$('jNote').hidden=!n;
 }
 $('jG').onclick=()=>{
- if(demoT)return;
+ if(demoT){GPS.demo=!GPS.demo;gpsUi();paintJourney();return;}
  if(GPS.pref&&GPS.err!=='denied'){gpsPref(false);gpsHalt();}
  else{gpsPref(true);GPS.err='';if(MV.state==='failed')MV.state='';if(stateChr)gpsStart();}
  gpsUi();paintJourney();
